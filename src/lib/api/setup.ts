@@ -1,22 +1,32 @@
-import { VERDICTS } from "@/data/options";
+import { DESKTOPS_WMS, DISTROS, SHELLS, TERMINALS, VERDICTS } from "@/data/options";
 import { TDesktopWM, TDistro, TSetup, TShell, TTerminal, TActionResult, TVerdict, TReport, TQueueEntry, TQueueStatus } from "@/data/types";
 import * as storage from "@/lib/utils/storage"
 
+export const DISTRO_FILTERS = ["Any", ...DISTROS] as const;
+export const DEWM_FILTERS = ["Any", ...DESKTOPS_WMS] as const;
+export const SHELL_FILTERS = ["Any", ...SHELLS] as const;
+export const TERMINAL_FILTERS = ["Any", ...TERMINALS] as const;
+
+export type TDistroFilter = (typeof DISTRO_FILTERS)[number]
+export type TDewmFilter = (typeof DEWM_FILTERS)[number]
+export type TShellFilter = (typeof SHELL_FILTERS)[number]
+export type TTerminalFilter = (typeof TERMINAL_FILTERS)[number]
+
 export const filterSetups = async (
   searchText: string,
-  distro: TDistro,
-  dewm: TDesktopWM,
-  shell: TShell,
-  terminal: TTerminal
+  distro: TDistroFilter,
+  dewm: TDewmFilter,
+  shell: TShellFilter,
+  terminal: TTerminalFilter
 ): Promise<TActionResult<TSetup[], "Failed to fetch setups">> => {
   const { setups } = await storage.loadAppData();
   const query = searchText.trim().toLowerCase();
 
   const filtered = setups.filter(setup => {
-    if (String(distro) !== "Any" && setup.distro !== distro) return false;
-    if (String(dewm) !== "Any" && setup.dewm !== dewm) return false;
-    if (String(shell) !== "Any" && setup.shell !== shell) return false;
-    if (String(terminal) !== "Any" && setup.terminal !== terminal) return false;
+    if (distro !== "Any" && setup.distro !== distro) return false;
+    if (dewm !== "Any" && setup.dewm !== dewm) return false;
+    if (shell !== "Any" && setup.shell !== shell) return false;
+    if (terminal !== "Any" && setup.terminal !== terminal) return false;
     if (query.length === 0) return false;
 
     const searchableText = [
@@ -36,23 +46,19 @@ export const filterSetups = async (
   return { success: true, data: filtered }
 }
 
-type TReportSummaryDto = Record<TVerdict, number>;
-export const summarizeReports = async (): Promise<TActionResult<TReportSummaryDto, undefined>> => {
-  const { reports } = await storage.loadAppData();
-  const summary: TReportSummaryDto = {
-    "worked": 0,
+export const summarizeReports = (reports: TReport[]): string => {
+  const summary: Record<TVerdict, number> = {
+    worked: 0,
     "needed tweaks": 0,
-    "broke": 0
+    broke: 0,
   };
-  if (reports.length === 0) return { success: true, data: summary }
 
   for (const verdict of VERDICTS) {
-    const count = reports.filter(report => report.verdict === verdict).length;
-    summary[verdict] = count;
+    summary[verdict] = reports.filter((report) => report.verdict === verdict).length;
   }
 
-  return { success: true, data: summary }
-}
+  return `Worked: ${summary.worked} | Needed tweaks: ${summary["needed tweaks"]} | Broke: ${summary.broke}`;
+};
 
 export const addSetup = async (
   title: string,

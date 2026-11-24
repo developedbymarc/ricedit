@@ -57,20 +57,21 @@ type TAppContext = {
 
   // user's queue
   queuedSetups: TQueuedSetup[];
-  getQueueEntry: typeof setupApi.getQueueEntry;
+  getQueueEntry: (setupId: string) => TQueueEntry | null;
   saveToQueue: typeof setupApi.saveToQueue;
   changeQueueStatus: typeof setupApi.changeQueueStatus;
   removeFromQueue: typeof setupApi.removeFromQueue;
 
   // users
-  getUserName: typeof profileApi.getUserName;
+  getUserName: (userId: string) => string;
 
   // setups
   setups: TSetup[];
   addSetup: typeof setupApi.addSetup;
   updateSetup: typeof setupApi.updateSetup;
   deleteSetup: typeof setupApi.deleteSetup;
-  getReportsForSetup: typeof setupApi.getReportsForSetup;
+  filterSetups: typeof setupApi.filterSetups;
+  getReportsForSetup: (setupId: string) => TReport[];
   addReport: typeof setupApi.addReport;
 
   // demo
@@ -259,8 +260,8 @@ export default function AppProvider({ children }: AppProviderProps) {
   }
 
   // profile
-  const getUserName = async (userId: string) => {
-    return await profileApi.getUserName(userId);
+  const getUserName = (userId: string) => {
+    return users.find((item) => item.id === userId)?.userName ?? "Unknown";
   }
 
   // setups
@@ -304,9 +305,25 @@ export default function AppProvider({ children }: AppProviderProps) {
     });
   }
 
+  const filterSetups = async (
+    searchText: string,
+    distro: setupApi.TDistroFilter,
+    dewm: setupApi.TDewmFilter,
+    shell: setupApi.TShellFilter,
+    terminal: setupApi.TTerminalFilter
+  ) => {
+    const result = await setupApi.filterSetups(searchText, distro, dewm, shell, terminal);
+    if (!result.success) {
+      setLoadError([result.error])
+    }
+    return result;
+  }
+
   // queue
-  const getQueueEntry = async (setupId: string) => {
-    return await setupApi.getQueueEntry(setupId);
+  const getQueueEntry = (setupId: string) => {
+    return queue.find(
+      (entry) => entry.setupId === setupId && entry.userId === currentUserId,
+    ) ?? null;
   }
 
   const saveToQueue = async (setupId: string, status: TQueueStatus) => {
@@ -334,8 +351,8 @@ export default function AppProvider({ children }: AppProviderProps) {
   }
 
   // reports
-  const getReportsForSetup = async (setupId: string) => {
-    return await setupApi.getReportsForSetup(setupId);
+  const getReportsForSetup = (setupId: string) => {
+    return reports.filter((report) => report.setupId === setupId);
   }
 
   const addReport = async (setupId: string, distro: TDistro, verdict: TVerdict) => {
@@ -379,6 +396,7 @@ export default function AppProvider({ children }: AppProviderProps) {
     addSetup,
     updateSetup,
     deleteSetup,
+    filterSetups,
     queuedSetups,
     getQueueEntry,
     saveToQueue,

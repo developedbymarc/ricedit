@@ -23,7 +23,7 @@ export default function AppToast({
   actions
 }: TToastProps) {
   return (
-    <AppView themeColor="backgroundElement">
+    <AppView themeColor="backgroundElement" style={styles.container}>
       <AppText themeColor={isError ? "danger" : "text"} style={styles.title}>
         {title}
       </AppText>
@@ -40,11 +40,12 @@ export default function AppToast({
 }
 
 const styles = StyleSheet.create({
-  box: {
-    padding: Spacing.five,
-    borderRadius: Radius.large,
-    alignItems: "center",
-    gap: Spacing.two,
+  container: {
+    position: 'absolute',
+    top: Spacing.five,
+    right: Spacing.five,
+    zIndex: 999,
+    padding: Spacing.three,
   },
   title: {
     fontSize: 18,

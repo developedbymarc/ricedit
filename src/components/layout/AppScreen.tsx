@@ -2,8 +2,7 @@ import { MaxContentWidth, Spacing } from "@/constants/theme";
 import type { ReactNode } from "react";
 import { ScrollView, StyleProp, StyleSheet, ViewStyle } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
-import AppView from '@/components/ui/general/AppView';
-
+import AppView from "@/components/ui/general/AppView";
 
 type TAppScreenProps = {
   children: ReactNode;
@@ -16,25 +15,24 @@ export default function AppScreen({
   children,
   centered = false,
   edges = ["bottom"],
-  style
+  style,
 }: TAppScreenProps) {
   return (
-    <AppView>
-      {/* AppView first to apply the background on the full screen */}
-      <SafeAreaView style={styles.safeArea} edges={edges}>
+    <SafeAreaView style={styles.safeArea} edges={edges}>
+      <AppView>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
             centered && styles.centered,
-            style
+            style,
           ]}
         >
           {children}
         </ScrollView>
-      </SafeAreaView>
-    </AppView>
-  )
+      </AppView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -49,5 +47,5 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.eight,
     gap: Spacing.three,
   },
-  centered: { justifyContent: "center" }
-})
+  centered: { justifyContent: "center" },
+});

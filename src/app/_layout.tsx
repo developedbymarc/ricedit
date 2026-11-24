@@ -14,7 +14,7 @@ function RootStack() {
   const theme = useTheme();
 
   useEffect(() => {
-    if (isLoading === false) {
+    if (!isLoading) {
       SplashScreen.hideAsync();
     }
   }, [isLoading]);

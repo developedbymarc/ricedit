@@ -66,13 +66,13 @@ export default function AppButton({
           case "text":
             return (
               content.text && (
-                <AppText themeColor={textColor} style={styles.text}>
+                <AppText key={e} themeColor={textColor} style={styles.text}>
                   {content.text}
                 </AppText>
               )
             );
           case "icon":
-            return content.icon && <Ionicons name={content.icon} />;
+            return content.icon && <Ionicons key={e} name={content.icon} color={theme[textColor]} />;
         }
       })}
     </Pressable>
@@ -87,6 +87,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
+    flexDirection: "row",
+    gap: Spacing.one
   },
   text: {
     fontWeight: "700",
