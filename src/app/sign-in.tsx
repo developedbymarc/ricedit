@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import AppFormField from "@/components/ui/form/AppFormField";
+import AppPasswordField from "@/components/ui/form/AppPasswordField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
@@ -26,15 +27,17 @@ export default function SignInScreen() {
     }
     setErrors({});
 
-    signIn(parsed.data.email, parsed.data.password)
-      .then(res => {
-        if (!res.success) {
-          setFormError(res.error);
-          return;
-        }
-
-        router.replace("/feed");
-      });
+    signIn(parsed.data.email, parsed.data.password, {
+      onSuccess: () => {
+        console.log("signing in");
+        router.replace("/feed")
+      },
+      onError: setFormError,
+      onUnexpectedError: (error) =>
+        setFormError(
+          error instanceof Error ? error.message : "Could not sign in.",
+        ),
+    });
   }
 
   return (
@@ -52,7 +55,7 @@ export default function SignInScreen() {
         autoCorrect={false}
         error={errors.email}
       />
-      <AppFormField
+      <AppPasswordField
         label="Password"
         value={password}
         onChangeText={setPassword}

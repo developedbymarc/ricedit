@@ -6,7 +6,7 @@ type IssueLike = { path: PropertyKey[]; message: string };
 // === Account Schemas === //
 export const signInSchema = z.object({
   email: z.email("Enter a valid email address."),
-  password: z.string().min(6, "Use at least 6 characters for the password."),
+  password: z.string().min(1, "Enter your password."),
 });
 export type TSignInValues = z.infer<typeof signInSchema>;
 

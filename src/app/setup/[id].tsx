@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, Image, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
@@ -62,7 +62,8 @@ export default function SetupDetailsScreen() {
   const isOwner = user !== null && setup.ownerId === user.id;
   const queueEntry = getQueueEntry(setupId);
   const reports = getReportsForSetup(setupId);
-  const hasReported = user !== null && reports.some((report) => report.userId === user.id);
+  const hasReported =
+    user !== null && reports.some((report) => report.userId === user.id);
 
   async function openRepo() {
     try {
@@ -73,8 +74,7 @@ export default function SetupDetailsScreen() {
   }
 
   function openEditForm() {
-    // router.push({ pathname: "/setup-form", params: { id: setupId } });
-    Alert.alert("Edit setup", "The setup form is not available yet.");
+    router.push({ pathname: "/setup-form", params: { id: setupId } });
   }
 
   function handleDelete() {
@@ -83,10 +83,14 @@ export default function SetupDetailsScreen() {
   }
 
   function confirmDelete() {
-    Alert.alert("Delete setup?", "This also removes its reports and Try Later entries.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: handleDelete },
-    ]);
+    Alert.alert(
+      "Delete setup?",
+      "This also removes its reports and Try Later entries.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: handleDelete },
+      ],
+    );
   }
 
   function handleSaveToQueue() {
@@ -111,8 +115,17 @@ export default function SetupDetailsScreen() {
       <AppText type="small" themeColor="textSecondary">
         by {getUserName(setup.ownerId)}
       </AppText>
-
-      <AppView themeColor="backgroundElement" style={styles.infoBox}>
+      <AppView themeColor="backgroundElement" style={styles.box}>
+        {setup.thumbnailUrl ? <Image
+          source={{ uri: setup.thumbnailUrl }}
+          style={{
+            width: "100%",
+            aspectRatio: 16 / 9,
+            borderRadius: Radius.medium,
+          }}
+        /> : <AppText>No image was provided</AppText>}
+      </AppView>
+      <AppView themeColor="backgroundElement" style={styles.box}>
         <AppText type="code">Distro: {setup.distro}</AppText>
         <AppText type="code">DE/WM: {setup.dewm}</AppText>
         <AppText type="code">Shell: {setup.shell}</AppText>
@@ -149,10 +162,18 @@ export default function SetupDetailsScreen() {
             />
           ) : (
             <>
-              <AppChipSelect label="Status" options={QUEUE_STATUSES} selected={queueEntry.status} onChange={handleStatusChange} />
+              <AppChipSelect
+                label="Status"
+                options={QUEUE_STATUSES}
+                selected={queueEntry.status}
+                onChange={handleStatusChange}
+              />
               <AppButton
                 variant="secondary"
-                content={{ text: "Remove from Try Later", order: ["text", "icon"] }}
+                content={{
+                  text: "Remove from Try Later",
+                  order: ["text", "icon"],
+                }}
                 onPress={handleRemoveFromQueue}
               />
             </>
@@ -162,14 +183,20 @@ export default function SetupDetailsScreen() {
 
       <View style={styles.section}>
         <AppText style={styles.sectionTitle}>Compatibility reports</AppText>
-        <AppText themeColor="textSecondary">{summarizeReports(reports)}</AppText>
+        <AppText themeColor="textSecondary">
+          {summarizeReports(reports)}
+        </AppText>
 
         {reports.map((report) => (
           <ReportItem key={report.id} report={report} />
         ))}
 
         {isOwner === false && user !== null ? (
-          <ReportForm defaultDistro={setup.distro} hasReported={hasReported} onSubmit={handleReportSubmit} />
+          <ReportForm
+            defaultDistro={setup.distro}
+            hasReported={hasReported}
+            onSubmit={handleReportSubmit}
+          />
         ) : null}
       </View>
     </AppScreen>
@@ -177,7 +204,11 @@ export default function SetupDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  infoBox: { padding: Spacing.three, borderRadius: Radius.medium, gap: Spacing.one },
+  box: {
+    padding: Spacing.three,
+    borderRadius: Radius.medium,
+    gap: Spacing.one,
+  },
   section: { gap: Spacing.three, marginTop: Spacing.three },
   sectionTitle: { fontSize: 20, fontWeight: "700" },
 });

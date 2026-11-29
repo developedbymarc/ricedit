@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import AppFormField from "@/components/ui/form/AppFormField";
+import AppPasswordField from "@/components/ui/form/AppPasswordField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
@@ -11,18 +12,18 @@ import { getFieldErrors, signUpSchema, type FieldErrors } from "@/data/schemas";
 export default function SignUpScreen() {
   const { signUp } = useApp();
 
-  const [name, setName] = useState("");
+  const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
 
-  async function handleSignUp() {
+  function handleSignUp() {
     setFormError("");
 
     const parsed = signUpSchema.safeParse({
-      name,
+      userName,
       email: email.trim(),
       password,
       confirmPassword,
@@ -38,14 +39,15 @@ export default function SignUpScreen() {
       parsed.data.email,
       parsed.data.password,
       parsed.data.confirmPassword,
-    ).then((res) => {
-      if (!res.success) {
-        setFormError(res.error);
-        return;
-      }
-
-      router.replace("/feed");
-    });
+      {
+        onSuccess: () => router.replace("/sign-in"),
+        onError: setFormError,
+        onUnexpectedError: (error) =>
+          setFormError(
+            error instanceof Error ? error.message : "Could not create account.",
+          ),
+      },
+    );
   }
 
   return (
@@ -53,12 +55,12 @@ export default function SignUpScreen() {
       <AppText type="subtitle">Create your account</AppText>
 
       <AppFormField
-        label="Name"
-        value={name}
-        onChangeText={setName}
-        placeholder="Your name"
-        autoComplete="name"
-        error={errors.name}
+        label="Username"
+        value={userName}
+        onChangeText={setUserName}
+        placeholder="Your username"
+        autoComplete="username"
+        error={errors.userName}
       />
       <AppFormField
         label="Email"
@@ -71,17 +73,17 @@ export default function SignUpScreen() {
         autoCorrect={false}
         error={errors.email}
       />
-      <AppFormField
+      <AppPasswordField
         label="Password"
         value={password}
         onChangeText={setPassword}
-        placeholder="At least 6 characters"
+        placeholder="myV3ryS3cur3P@ssw0rd"
         secureTextEntry
         autoComplete="new-password"
         autoCapitalize="none"
         error={errors.password}
       />
-      <AppFormField
+      <AppPasswordField
         label="Confirm password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}

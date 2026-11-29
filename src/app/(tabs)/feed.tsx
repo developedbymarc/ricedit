@@ -1,6 +1,11 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 
 import AppLoader from "@/components/ui/feedback/AppLoader";
 import AppToast from "@/components/ui/feedback/AppToast";
@@ -8,7 +13,10 @@ import AppChipSelect from "@/components/ui/form/AppChipSelect";
 import AppScreen from "@/components/layout/AppScreen";
 import SetupCard from "@/components/layout/SetupCard";
 import AppButton from "@/components/ui/general/AppButton";
+import AppText from "@/components/ui/general/AppText";
 import AppTextInput from "@/components/ui/form/AppTextInput";
+import AppView from "@/components/ui/general/AppView";
+import { Spacing } from "@/constants/theme";
 import { useApp } from "@/context/AppContext";
 import type { TSetup } from "@/data/types";
 
@@ -17,11 +25,13 @@ import {
   DEWM_FILTERS,
   SHELL_FILTERS,
   TERMINAL_FILTERS,
+} from "@/data/options";
+import {
   type TDistroFilter,
   type TDewmFilter,
   type TShellFilter,
   type TTerminalFilter,
-} from "@/lib/api/setup";
+} from "@/data/types";
 import { useDebounce } from "@/hooks/useDebounce";
 // TODO: move these out to the @/data/types.tsx file
 
@@ -45,32 +55,35 @@ export default function FeedScreen() {
   const [terminal, setTerminal] = useState<TTerminalFilter>("Any");
 
   const [visibleSetups, setVisibleSetups] = useState<TSetup[]>([]);
+  const scrollViewRef = useRef<ScrollViewInstance | null>(null);
 
   useEffect(() => {
-    filterSetups(searchText, distro, dewm, shell, terminal)
-      .then((result) => {
-        if (!result.success) {
-          return [];
-        }
-        return result.data;
-      })
-      .then((setups) => setVisibleSetups(setups));
-  }, [debouncedSearchText, distro, dewm, shell, terminal]);
+    setVisibleSetups(
+      filterSetups(debouncedSearchText, distro, dewm, shell, terminal),
+    );
+  }, [debouncedSearchText, distro, dewm, shell, terminal, setups]);
 
   function clearFilters() {
     setSearchText("");
     setDistro("Any");
     setDewm("Any");
     setShell("Any");
+    setTerminal("Any");
   }
+
+  const hasActiveFilters =
+    searchText.trim().length > 0 ||
+    distro !== "Any" ||
+    dewm !== "Any" ||
+    shell !== "Any" ||
+    terminal !== "Any";
 
   function openSetup(setup: TSetup) {
     router.push({ pathname: "/setup/[id]", params: { id: setup.id } });
   }
 
   function openCreateForm() {
-    // router.push("/setup-form");
-    Alert.alert("Create setup", "The setup form is not available yet.");
+    router.push("/setup-form");
   }
 
   if (isLoading) return <AppLoader text="Loading setups..." />;
@@ -118,13 +131,41 @@ export default function FeedScreen() {
   }
 
   return (
-    <AppScreen edges={[]}>
+    <AppScreen
+      edges={[]}
+      scrollViewRef={scrollViewRef}
+      footer={
+        <View style={styles.footer}>
+          <AppButton
+            variant="secondary"
+            style={styles.footerButton}
+            content={{
+              text: "Back to filters",
+              icon: "arrow-up-outline",
+              order: ["text", "icon"],
+            }}
+            onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
+          />
+          <AppButton
+            variant="secondary"
+            style={styles.footerButton}
+            content={{
+              text: "Clear filters",
+              icon: "close-outline",
+              order: ["text", "icon"],
+            }}
+            disabled={!hasActiveFilters}
+            onPress={clearFilters}
+          />
+        </View>
+      }
+    >
       <DisplayError />
 
       <AppTextInput
         value={searchText}
         onChangeText={setSearchText}
-        placeholder="Search setups, tags, terminals..."
+        placeholder="Search setups, distros, terminals..."
         autoCapitalize="none"
         autoCorrect={false}
       />
@@ -153,47 +194,54 @@ export default function FeedScreen() {
         onChange={setTerminal}
       />
 
-      {setups.length === 0 && (
-        <AppToast
-          title="No setups yet"
-          message="Share your setup to get the feed started."
-          actions={[
-            {
-              actionContent: {
-                text: "Create setup",
-                icon: "add-outline",
-                order: ["text", "icon"],
-              },
-              onAction: openCreateForm,
-            },
-          ]}
-        />
+      {setups.length === 0 ? (
+        <AppView themeColor="backgroundElement" style={styles.emptyState}>
+          <AppText type="subtitle">No setups yet</AppText>
+          <AppText themeColor="textSecondary">
+            Share your setup to get the feed started.
+          </AppText>
+          <AppButton
+            content={{
+              text: "Create setup",
+              icon: "add-outline",
+              order: ["text", "icon"],
+            }}
+            onPress={openCreateForm}
+          />
+        </AppView>
+      ) : visibleSetups.length === 0 ? (
+        <AppView themeColor="backgroundElement" style={styles.emptyState}>
+          <AppText type="subtitle">No setups match</AppText>
+          <AppText themeColor="textSecondary">
+            Try a different search or filter, or clear your filters.
+          </AppText>
+        </AppView>
+      ) : (
+        visibleSetups.map((setup) => (
+          <SetupCard
+            key={setup.id}
+            setup={setup}
+            ownerName={getUserName(setup.ownerId)}
+            onOpen={openSetup}
+          />
+        ))
       )}
-
-      {setups.length > 0 && visibleSetups.length === 0 && (
-        <AppToast
-          title="No setups match"
-          message="Try a different search or clear the filters."
-          actions={[
-            {
-              actionContent: {
-                text: "Clear filters",
-                icon: "close-outline",
-                order: ["text", "icon"],
-              },
-              onAction: clearFilters,
-            },
-          ]}
-        />
-      )}
-      {visibleSetups.map((setup) => (
-        <SetupCard
-          key={setup.id}
-          setup={setup}
-          ownerName={getUserName(setup.ownerId)}
-          onOpen={openSetup}
-        />
-      ))}
     </AppScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  footer: {
+    flexDirection: "row",
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.two,
+  },
+  footerButton: { flex: 1 },
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.three,
+    padding: Spacing.four,
+  },
+});

@@ -1,4 +1,4 @@
-import { TUser, TSetup, TQueueEntry, TReport } from "@/data/types";
+import type { TAppData, TUser, TSetup, TQueueEntry, TReport } from "@/data/types";
 
 export const mockUsers: TUser[] = [
   {
@@ -35,6 +35,7 @@ export const mockSetups: TSetup[] = [
     terminal: "kitty",
     description:
       "Blurred panels, a Tokyo Night palette and smooth workspace animations.",
+    thumbnailUrl: "https://unsplash.it/800/450?image=1080",
     repoUrl: "https://github.com/example/tokyo-hypr-dots",
   },
   {
@@ -47,6 +48,7 @@ export const mockSetups: TSetup[] = [
     terminal: "foot",
     description:
       "A whole sway desktop described in one Nix flake. Reproducible in minutes.",
+    thumbnailUrl: "https://unsplash.it/800/450?image=1080",
     repoUrl: "https://gitlab.com/example/nix-sway-flake",
   },
   {
@@ -58,6 +60,7 @@ export const mockSetups: TSetup[] = [
     shell: "bash",
     terminal: "alacritty",
     description: "A quiet i3 setup with a simple bar and large readable fonts.",
+    thumbnailUrl: "https://unsplash.it/800/450?image=1080",
     repoUrl: "https://github.com/example/calm-i3",
   },
   {
@@ -70,6 +73,7 @@ export const mockSetups: TSetup[] = [
     terminal: "GNOME Terminal",
     description:
       "Extensions, a dock and a custom theme that keeps GNOME feeling stock.",
+    thumbnailUrl: "https://unsplash.it/800/450?image=1080",
     repoUrl: "https://github.com/example/pretty-gnome",
   },
   {
@@ -82,6 +86,7 @@ export const mockSetups: TSetup[] = [
     terminal: "alacritty",
     description:
       "Warm gruvbox colors, tiling rules and a polybar made of small scripts.",
+    thumbnailUrl: "https://unsplash.it/800/450?image=1080",
     repoUrl: "https://github.com/example/gruvbox-bspwm",
   },
 ];
@@ -141,3 +146,12 @@ export const mockQueue: TQueueEntry[] = [
   { userId: "u1", setupId: "s1", status: "to try" },
   { userId: "u1", setupId: "s2", status: "keeper" },
 ];
+
+export const createMockAppData = (): TAppData => ({
+  users: mockUsers.map((user) => ({ ...user })),
+  setups: mockSetups.map((setup) => ({ ...setup })),
+  queue: mockQueue.map((entry) => ({ ...entry })),
+  reports: mockReports.map((report) => ({ ...report })),
+  currentUserId: null,
+  hasSeenWalkthrough: false,
+});

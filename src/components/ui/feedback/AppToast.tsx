@@ -1,8 +1,12 @@
-import { StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
+
+import { Radius, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/useTheme";
 import AppView from "@/components/ui/general/AppView";
 import AppText from "@/components/ui/general/AppText";
-import AppButton, { TAppButtonProps } from "@/components/ui/general/AppButton";
-import { Radius, Spacing } from "@/constants/theme";
+import AppButton, { type TAppButtonProps } from "@/components/ui/general/AppButton";
 
 type TToastAction = {
   actionContent: TAppButtonProps["content"];
@@ -14,26 +18,57 @@ export type TToastProps = {
   message?: string;
   isError?: boolean;
   actions: TToastAction[];
+  onDismiss?: () => void;
 };
 
 export default function AppToast({
   title,
   message,
   isError = false,
-  actions
+  actions,
+  onDismiss,
 }: TToastProps) {
+  const [isDismissed, setIsDismissed] = useState(false);
+  const theme = useTheme();
+
+  useEffect(() => {
+    setIsDismissed(false);
+  }, [title, message]);
+
+  function dismiss() {
+    setIsDismissed(true);
+    onDismiss?.();
+  }
+
+  if (isDismissed) return null;
+
   return (
-    <AppView themeColor="backgroundElement" style={styles.container}>
-      <AppText themeColor={isError ? "danger" : "text"} style={styles.title}>
-        {title}
-      </AppText>
+    <AppView themeColor="backgroundElement" style={[styles.container, { borderColor: theme.border }]}>
+      <View style={styles.header}>
+        <AppText themeColor={isError ? "danger" : "text"} style={styles.title}>
+          {title}
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss notification"
+          hitSlop={Spacing.two}
+          onPress={dismiss}
+          style={styles.dismissButton}
+        >
+          <Ionicons name="close" size={20} color={theme.textSecondary} />
+        </Pressable>
+      </View>
       {message && (
         <AppText type="small" themeColor="textSecondary" style={styles.centerText}>
           {message}
         </AppText>
       )}
-      {actions.map(({ actionContent, onAction }) => (
-        <AppButton content={actionContent} onPress={onAction} />
+      {actions.map(({ actionContent, onAction }, index) => (
+        <AppButton
+          key={`${actionContent.text ?? "action"}-${index}`}
+          content={actionContent}
+          onPress={onAction}
+        />
       ))}
     </AppView>
   );
@@ -42,16 +77,21 @@ export default function AppToast({
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: Spacing.five,
+    bottom: Spacing.five,
+    left: Spacing.five,
     right: Spacing.five,
     zIndex: 999,
     padding: Spacing.three,
+    borderWidth: 1,
+    borderRadius: Radius.medium,
+    gap: Spacing.two,
   },
+  header: { flexDirection: "row", alignItems: "center" },
   title: {
+    flex: 1,
     fontSize: 18,
     fontWeight: "700",
-    textAlign: "center",
   },
-  centerText: { textAlign: "center" },
-  action: { alignSelf: "stretch", marginBlockStart: Spacing.two },
+  dismissButton: { padding: Spacing.one },
+  centerText: { textAlign: "left" },
 });

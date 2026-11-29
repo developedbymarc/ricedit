@@ -21,7 +21,6 @@ export const Colors = {
 
     // Surfaces
     backgroundElement: '#ECEFEC',
-    backgroundSelected: '#DDE5DD',
 
     // Typography
     textSecondary: '#707A72',
@@ -44,7 +43,6 @@ export const Colors = {
 
     // Surfaces
     backgroundElement: '#1E241F',
-    backgroundSelected: '#29332B',
 
     // Typography
     textSecondary: '#9AA69C',

@@ -1,24 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { randomUUID } from "expo-crypto"
 
-import type { TAppData, TQueueEntry, TReport, TSetup, TUser } from "@/data/types";
+import { createMockAppData } from "@/data/mockData";
+import type { TAppData } from "@/data/types";
 
 const APP_DATA_KEY = "RICEDIT_APP_DATA";
 
 export const uuid = randomUUID;
 
 const reset = async (): Promise<TAppData> => {
-  const empty: TAppData = {
-    users: [] as TUser[],
-    setups: [] as TSetup[],
-    queue: [] as TQueueEntry[],
-    reports: [] as TReport[],
-    currentUserId: null,
-    hasSeenWalkthrough: false
-  };
-
-  await saveAppData(empty);
-  return empty;
+  const initialData = createMockAppData();
+  await saveAppData(initialData);
+  return initialData;
 }
 
 export const loadAppData = async (): Promise<TAppData> => {
@@ -43,5 +36,5 @@ export const saveAppData = async (data: TAppData): Promise<void> => {
 export const saveData = async <T extends keyof TAppData>(repo: T, data: TAppData[T]): Promise<void> => {
   const appData = await loadAppData();
   appData[repo] = data;
-  saveAppData(appData);
+  await saveAppData(appData);
 }

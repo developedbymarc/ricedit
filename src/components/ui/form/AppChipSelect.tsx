@@ -44,7 +44,7 @@ export default function AppChipSelect<T extends string>({
                 {
                   borderColor: theme.border,
                   backgroundColor: isSelected
-                    ? theme.backgroundSelected
+                    ? theme.accent
                     : theme.backgroundElement,
                 },
               ]}

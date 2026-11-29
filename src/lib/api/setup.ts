@@ -1,33 +1,43 @@
-import { DESKTOPS_WMS, DISTROS, SHELLS, TERMINALS, VERDICTS } from "@/data/options";
-import { TDesktopWM, TDistro, TSetup, TShell, TTerminal, TActionResult, TVerdict, TReport, TQueueEntry, TQueueStatus } from "@/data/types";
-import * as storage from "@/lib/utils/storage"
+import {
+  DESKTOPS_WMS,
+  DISTROS,
+  SHELLS,
+  TERMINALS,
+  VERDICTS,
+} from "@/data/options";
+import {
+  TDesktopWM,
+  TDistro,
+  TSetup,
+  TShell,
+  TTerminal,
+  TActionResult,
+  TVerdict,
+  TReport,
+  TQueueEntry,
+  TQueueStatus,
+  TDewmFilter,
+  TDistroFilter,
+  TShellFilter,
+  TTerminalFilter,
+} from "@/data/types";
+import * as storage from "@/lib/utils/storage";
 
-export const DISTRO_FILTERS = ["Any", ...DISTROS] as const;
-export const DEWM_FILTERS = ["Any", ...DESKTOPS_WMS] as const;
-export const SHELL_FILTERS = ["Any", ...SHELLS] as const;
-export const TERMINAL_FILTERS = ["Any", ...TERMINALS] as const;
-
-export type TDistroFilter = (typeof DISTRO_FILTERS)[number]
-export type TDewmFilter = (typeof DEWM_FILTERS)[number]
-export type TShellFilter = (typeof SHELL_FILTERS)[number]
-export type TTerminalFilter = (typeof TERMINAL_FILTERS)[number]
-
-export const filterSetups = async (
+export const filterSetups = (
+  setups: TSetup[],
   searchText: string,
   distro: TDistroFilter,
   dewm: TDewmFilter,
   shell: TShellFilter,
-  terminal: TTerminalFilter
-): Promise<TActionResult<TSetup[], "Failed to fetch setups">> => {
-  const { setups } = await storage.loadAppData();
+  terminal: TTerminalFilter,
+): TSetup[] => {
   const query = searchText.trim().toLowerCase();
 
-  const filtered = setups.filter(setup => {
+  const filtered = setups.filter((setup) => {
     if (distro !== "Any" && setup.distro !== distro) return false;
     if (dewm !== "Any" && setup.dewm !== dewm) return false;
     if (shell !== "Any" && setup.shell !== shell) return false;
     if (terminal !== "Any" && setup.terminal !== terminal) return false;
-    if (query.length === 0) return false;
 
     const searchableText = [
       setup.title,
@@ -35,16 +45,16 @@ export const filterSetups = async (
       setup.distro,
       setup.dewm,
       setup.shell,
-      setup.terminal
+      setup.terminal,
     ]
       .join(" ")
       .toLowerCase();
 
-    return searchableText.includes(query);
+    return query.length === 0 || searchableText.includes(query);
   });
 
-  return { success: true, data: filtered }
-}
+  return filtered;
+};
 
 export const summarizeReports = (reports: TReport[]): string => {
   const summary: Record<TVerdict, number> = {
@@ -54,7 +64,9 @@ export const summarizeReports = (reports: TReport[]): string => {
   };
 
   for (const verdict of VERDICTS) {
-    summary[verdict] = reports.filter((report) => report.verdict === verdict).length;
+    summary[verdict] = reports.filter(
+      (report) => report.verdict === verdict,
+    ).length;
   }
 
   return `Worked: ${summary.worked} | Needed tweaks: ${summary["needed tweaks"]} | Broke: ${summary.broke}`;
@@ -68,7 +80,9 @@ export const addSetup = async (
   dewm: TDesktopWM = "Other",
   shell: TShell = "Other",
   terminal: TTerminal = "Other",
-): Promise<TActionResult<"Setup added successfully", "Failed to add setup">> => {
+): Promise<
+  TActionResult<"Setup added successfully", "Failed to add setup">
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to add setup" };
@@ -83,14 +97,14 @@ export const addSetup = async (
     distro,
     dewm,
     shell,
-    terminal
+    terminal,
   };
 
   appData.setups.push(newSetup);
   await storage.saveAppData(appData);
 
   return { success: true, data: "Setup added successfully" };
-}
+};
 
 export const updateSetup = async (
   setupId: string,
@@ -100,13 +114,16 @@ export const updateSetup = async (
   distro?: TDistro,
   dewm?: TDesktopWM,
   shell?: TShell,
-  terminal?: TTerminal): Promise<TActionResult<"Setup updated successfully", "Failed to update setup">> => {
+  terminal?: TTerminal,
+): Promise<
+  TActionResult<"Setup updated successfully", "Failed to update setup">
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to update setup" };
   }
 
-  const setup = appData.setups.find(s => s.id === setupId);
+  const setup = appData.setups.find((s) => s.id === setupId);
   if (!setup) {
     return { success: false, error: "Failed to update setup" };
   }
@@ -126,15 +143,19 @@ export const updateSetup = async (
   await storage.saveAppData(appData);
 
   return { success: true, data: "Setup updated successfully" };
-}
+};
 
-export const deleteSetup = async (setupId: string): Promise<TActionResult<"Setup deleted successfully", "Failed to delete setup">> => {
+export const deleteSetup = async (
+  setupId: string,
+): Promise<
+  TActionResult<"Setup deleted successfully", "Failed to delete setup">
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to delete setup" };
   }
 
-  const setup = appData.setups.find(s => s.id === setupId);
+  const setup = appData.setups.find((s) => s.id === setupId);
   if (!setup) {
     return { success: false, error: "Failed to delete setup" };
   }
@@ -143,45 +164,56 @@ export const deleteSetup = async (setupId: string): Promise<TActionResult<"Setup
     return { success: false, error: "Failed to delete setup" };
   }
 
-  appData.setups = appData.setups.filter(s => s.id !== setupId);
+  appData.setups = appData.setups.filter((s) => s.id !== setupId);
   await storage.saveAppData(appData);
 
   return { success: true, data: "Setup deleted successfully" };
-}
+};
 
-export const getQueueEntry = async (setupId: string): Promise<TActionResult<TReport | null, "Failed to fetch queue entry">> => {
+export const getQueueEntry = async (
+  setupId: string,
+): Promise<TActionResult<TReport | null, "Failed to fetch queue entry">> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to fetch queue entry" };
   }
 
-  const queueEntry = appData.queue.find(q => q.setupId === setupId && q.userId === appData.currentUserId);
+  const queueEntry = appData.queue.find(
+    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  );
   if (!queueEntry) {
     return { success: true, data: null };
   }
 
-  const report = appData.reports.find(r => r.setupId === setupId && r.userId === appData.currentUserId);
+  const report = appData.reports.find(
+    (r) => r.setupId === setupId && r.userId === appData.currentUserId,
+  );
   if (!report) {
     return { success: true, data: null };
   }
 
   return { success: true, data: report };
-}
+};
 
 export const saveToQueue = async (
   setupId: string,
-  status: TQueueStatus): Promise<TActionResult<"Queue entry saved successfully", "Failed to save queue entry">> => {
+  status: TQueueStatus,
+): Promise<
+  TActionResult<"Queue entry saved successfully", "Failed to save queue entry">
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to save queue entry" };
   }
 
-  const existingEntry = appData.queue.find(q => q.setupId === setupId && q.userId === appData.currentUserId);
+  const existingEntry = appData.queue.find(
+    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  );
   if (!existingEntry) {
     const newEntry: TQueueEntry = {
       userId: appData.currentUserId,
       setupId,
-      status
+      status,
     };
     appData.queue.push(newEntry);
   } else {
@@ -191,17 +223,25 @@ export const saveToQueue = async (
   await storage.saveAppData(appData);
 
   return { success: true, data: "Queue entry saved successfully" };
-}
+};
 
 export const changeQueueStatus = async (
   setupId: string,
-  status: TQueueStatus): Promise<TActionResult<"Queue status changed successfully", "Failed to change queue status">> => {
+  status: TQueueStatus,
+): Promise<
+  TActionResult<
+    "Queue status changed successfully",
+    "Failed to change queue status"
+  >
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to change queue status" };
   }
 
-  const existingEntry = appData.queue.find(q => q.setupId === setupId && q.userId === appData.currentUserId);
+  const existingEntry = appData.queue.find(
+    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  );
   if (!existingEntry) {
     return { success: false, error: "Failed to change queue status" };
   }
@@ -210,15 +250,24 @@ export const changeQueueStatus = async (
   await storage.saveAppData(appData);
 
   return { success: true, data: "Queue status changed successfully" };
-}
+};
 
-export const removeFromQueue = async (setupId: string): Promise<TActionResult<"Removed from queue successfully", "Failed to remove from queue">> => {
+export const removeFromQueue = async (
+  setupId: string,
+): Promise<
+  TActionResult<
+    "Removed from queue successfully",
+    "Failed to remove from queue"
+  >
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to remove from queue" };
   }
 
-  const existingEntryIndex = appData.queue.findIndex(q => q.setupId === setupId && q.userId === appData.currentUserId);
+  const existingEntryIndex = appData.queue.findIndex(
+    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  );
   if (existingEntryIndex === -1) {
     return { success: false, error: "Failed to remove from queue" };
   }
@@ -227,25 +276,29 @@ export const removeFromQueue = async (setupId: string): Promise<TActionResult<"R
   await storage.saveAppData(appData);
 
   return { success: true, data: "Removed from queue successfully" };
-}
+};
 
-export const getReportsForSetup = async (setupId: string): Promise<TActionResult<TReport[], "Failed to fetch reports">> => {
+export const getReportsForSetup = async (
+  setupId: string,
+): Promise<TActionResult<TReport[], "Failed to fetch reports">> => {
   const { reports } = await storage.loadAppData();
-  const setupReports = reports.filter(r => r.setupId === setupId);
+  const setupReports = reports.filter((r) => r.setupId === setupId);
   return { success: true, data: setupReports };
-}
+};
 
 export const addReport = async (
   setupId: string,
   distro: TDistro,
-  verdict: TVerdict
-): Promise<TActionResult<"Report added successfully", "Failed to add report">> => {
+  verdict: TVerdict,
+): Promise<
+  TActionResult<"Report added successfully", "Failed to add report">
+> => {
   const appData = await storage.loadAppData();
   if (appData.currentUserId === null) {
     return { success: false, error: "Failed to add report" };
   }
 
-  const user = appData.users.find(u => u.id === appData.currentUserId);
+  const user = appData.users.find((u) => u.id === appData.currentUserId);
   if (!user) {
     return { success: false, error: "Failed to add report" };
   }
@@ -256,11 +309,11 @@ export const addReport = async (
     userId: appData.currentUserId,
     userName: user.userName,
     distro,
-    verdict
+    verdict,
   };
 
   appData.reports.push(newReport);
   await storage.saveAppData(appData);
 
   return { success: true, data: "Report added successfully" };
-}
+};

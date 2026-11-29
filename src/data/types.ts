@@ -1,4 +1,15 @@
-import { DESKTOPS_WMS, DISTROS, QUEUE_STATUSES, SHELLS, TERMINALS, VERDICTS } from "@/data/options";
+import {
+  DESKTOPS_WMS,
+  DEWM_FILTERS,
+  DISTRO_FILTERS,
+  DISTROS,
+  QUEUE_STATUSES,
+  SHELL_FILTERS,
+  SHELLS,
+  TERMINAL_FILTERS,
+  TERMINALS,
+  VERDICTS,
+} from "@/data/options";
 
 // use the array as the source of truth
 // better than an enum btw, in some cases.
@@ -6,6 +17,12 @@ export type TDistro = (typeof DISTROS)[number];
 export type TDesktopWM = (typeof DESKTOPS_WMS)[number];
 export type TShell = (typeof SHELLS)[number];
 export type TTerminal = (typeof TERMINALS)[number];
+
+export type TDistroFilter = (typeof DISTRO_FILTERS)[number];
+export type TDewmFilter = (typeof DEWM_FILTERS)[number];
+export type TShellFilter = (typeof SHELL_FILTERS)[number];
+export type TTerminalFilter = (typeof TERMINAL_FILTERS)[number];
+
 export type TQueueStatus = (typeof QUEUE_STATUSES)[number];
 export type TVerdict = (typeof VERDICTS)[number];
 

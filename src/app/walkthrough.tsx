@@ -32,11 +32,8 @@ export default function WalkthroughScreen() {
   const slide = slides[index];
   const isLastSlide = index === slides.length - 1;
 
-  console.log("here");
-
   const finish = () => {
-    markWalkthroughSeen();
-    router.replace("/");
+    markWalkthroughSeen({ onSuccess: () => router.replace("/") });
   }
 
   const next = () => {
