@@ -1,6 +1,13 @@
 # Welcome to your Ricedit 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is a university project made in [Expo](https://expo.dev) -- created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+
+Ricedit is a mobile app for discovering Linux desktop setups and saving the ones you want to try later at
+your desktop.
+- It’s a structured, filterable take on [r/unixporn](https://www.reddit.com/r/unixporn/).
+- Each post has a distro, DE/WM, shell, terminal, a short description, and a link to the full dotfiles repo.
+- Saved setups go into a “Try Later” queue, similar to YouTube’s Watch Later.
+- Users leave “worked / didn’t work on my machine” reports instead of free-text comments.
 
 ## Get started
 
@@ -23,34 +30,29 @@ In the output, you'll find options to open the app in a
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+3. Enter any of the below listed mock credentials
+    - email: `marc@ricedit.dev`, password: `ricedit2026`
+    - email: `joe@ricedit.dev`, password: `kde12345`
+    - email: `ram@ricedit.dev`, password: `ram12345`
 
-## Get a fresh project
+## Currently implemented features
 
-When you're ready, run:
+- First-run walkthrough (shown once) and a Welcome screen.
+- Users can sign-up, sign-in, reset/change their passwords.
+- Users can view a feed of setups with search and filters (distro, DE/WM, shell).
+- Setup details include description, tags, and an “Open repo” button.
+- Users can create, edit, and delete their own setups, with a delete confirmation.
+- Try Later queue: save a setup with a status (to try, tried, keeper) and change it later.
+- Compatibility reports: verdict (worked, needed tweaks, broke), your distro, and a summary under every post representing the sum of verdicts as “4 worked, 1 broke”.
+- Profile with your posts, your queue, edit profile, and logout.
+- Frontend handling for empty, no-results, loading, and error states.
 
-```bash
-npm run reset-project
-```
+## Limitations
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+As of now, the app doesn't operate with a backend. Data is persisted to `AsyncStorage`, and due to its limited capcity, setting post thumbnails is not implemented.
 
-### Other setup steps
+## AI / LLM usage disclosure
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+In this project AI was used to set a style guide, folder structure, and explain concepts.
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+AI was not used to directly assist in writing code.
