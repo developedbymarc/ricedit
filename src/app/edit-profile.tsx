@@ -4,12 +4,12 @@ import AppFormField from "@/components/ui/form/AppFormField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import { getFieldErrors, profileSchema, type FieldErrors } from "@/data/schemas";
 import { goBack } from "@/lib/utils/navigation";
 
 export default function EditProfileScreen() {
-  const { user, updateProfile } = useApp();
+  const { user, updateProfile } = useAuth();
 
   const [name, setName] = useState(user?.userName ?? "");
   const [bio, setBio] = useState(user === null ? "" : user.bio);

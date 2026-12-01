@@ -6,11 +6,11 @@ import AppPasswordField from "@/components/ui/form/AppPasswordField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import { getFieldErrors, signUpSchema, type FieldErrors } from "@/data/schemas";
 
 export default function SignUpScreen() {
-  const { signUp } = useApp();
+  const { signUp } = useAuth();
 
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");

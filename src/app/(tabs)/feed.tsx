@@ -1,7 +1,6 @@
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
-  ScrollView,
   StyleSheet,
   View,
   type ScrollViewInstance,
@@ -17,8 +16,16 @@ import AppText from "@/components/ui/general/AppText";
 import AppTextInput from "@/components/ui/form/AppTextInput";
 import AppView from "@/components/ui/general/AppView";
 import { Spacing } from "@/constants/theme";
-import { useApp } from "@/context/AppContext";
-import type { TSetup } from "@/data/types";
+import { useAuth } from "@/context/AuthContext";
+import { useAppStatus } from "@/context/AppStatusContext";
+import { useSetups } from "@/context/SetupsContext";
+import type {
+  TSetup,
+  TDistroFilter,
+  TDewmFilter,
+  TShellFilter,
+  TTerminalFilter,
+} from "@/data/types";
 
 import {
   DISTRO_FILTERS,
@@ -26,26 +33,13 @@ import {
   SHELL_FILTERS,
   TERMINAL_FILTERS,
 } from "@/data/options";
-import {
-  type TDistroFilter,
-  type TDewmFilter,
-  type TShellFilter,
-  type TTerminalFilter,
-} from "@/data/types";
 import { useDebounce } from "@/hooks/useDebounce";
-// TODO: move these out to the @/data/types.tsx file
 
 export default function FeedScreen() {
-  const {
-    isLoading,
-    loadError,
-    retryLoad,
-    setups,
-    getUserName,
-    saveError,
-    dismissSaveError,
-    filterSetups,
-  } = useApp();
+  const { isLoading, loadError, retryLoad, saveError, dismissSaveError } =
+    useAppStatus();
+  const { setups, filterSetups } = useSetups();
+  const { getUserName } = useAuth();
 
   const [searchText, setSearchText] = useState("");
   const debouncedSearchText = useDebounce(searchText);
@@ -54,14 +48,15 @@ export default function FeedScreen() {
   const [shell, setShell] = useState<TShellFilter>("Any");
   const [terminal, setTerminal] = useState<TTerminalFilter>("Any");
 
-  const [visibleSetups, setVisibleSetups] = useState<TSetup[]>([]);
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
 
-  useEffect(() => {
-    setVisibleSetups(
-      filterSetups(debouncedSearchText, distro, dewm, shell, terminal),
-    );
-  }, [debouncedSearchText, distro, dewm, shell, terminal, setups]);
+  const visibleSetups = filterSetups(
+    debouncedSearchText,
+    distro,
+    dewm,
+    shell,
+    terminal,
+  );
 
   function clearFilters() {
     setSearchText("");
@@ -88,9 +83,8 @@ export default function FeedScreen() {
 
   if (isLoading) return <AppLoader text="Loading setups..." />;
 
-  function DisplayError() {
-    if (loadError.length !== 0) {
-      return (
+  const displayError =
+    loadError.length !== 0 ? (
         <AppToast
           isError
           title="Could not load setups"
@@ -106,11 +100,7 @@ export default function FeedScreen() {
             },
           ]}
         />
-      );
-    }
-
-    if (saveError.length !== 0) {
-      return (
+      ) : saveError.length !== 0 ? (
         <AppToast
           isError
           title="Error saving setup"
@@ -126,9 +116,7 @@ export default function FeedScreen() {
             },
           ]}
         />
-      );
-    }
-  }
+      ) : null;
 
   return (
     <AppScreen
@@ -160,7 +148,7 @@ export default function FeedScreen() {
         </View>
       }
     >
-      <DisplayError />
+      {displayError}
 
       <AppTextInput
         value={searchText}

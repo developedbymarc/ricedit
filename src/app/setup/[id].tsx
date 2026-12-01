@@ -11,7 +11,10 @@ import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
 import AppView from "@/components/ui/general/AppView";
 import { Radius, Spacing } from "@/constants/theme";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import { useQueue } from "@/context/QueueContext";
+import { useReports } from "@/context/ReportsContext";
+import { useSetups } from "@/context/SetupsContext";
 import { QUEUE_STATUSES } from "@/data/options";
 import type { TReportValues } from "@/data/schemas";
 import type { TDistro, TQueueStatus, TVerdict } from "@/data/types";
@@ -20,18 +23,11 @@ import { summarizeReports } from "@/lib/api/setup";
 
 export default function SetupDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const {
-    user,
-    setups,
-    getUserName,
-    getQueueEntry,
-    saveToQueue,
-    changeQueueStatus,
-    removeFromQueue,
-    getReportsForSetup,
-    addReport,
-    deleteSetup,
-  } = useApp();
+  const { user, getUserName } = useAuth();
+  const { setups, deleteSetup } = useSetups();
+  const { getQueueEntry, saveToQueue, changeQueueStatus, removeFromQueue } =
+    useQueue();
+  const { getReportsForSetup, addReport } = useReports();
 
   const setup = setups.find((item) => item.id === id);
 

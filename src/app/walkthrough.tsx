@@ -6,7 +6,7 @@ import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
 import { Spacing } from "@/constants/theme";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/useTheme";
 
 const slides = [
@@ -25,7 +25,7 @@ const slides = [
 ];
 
 export default function WalkthroughScreen() {
-  const { markWalkthroughSeen } = useApp();
+  const { markWalkthroughSeen } = useAuth();
   const theme = useTheme();
   const [index, setIndex] = useState(0);
 

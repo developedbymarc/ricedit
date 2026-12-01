@@ -7,7 +7,8 @@ import AppChipSelect from "@/components/ui/form/AppChipSelect";
 import AppFormField from "@/components/ui/form/AppFormField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import { useSetups } from "@/context/SetupsContext";
 import { DESKTOPS_WMS, DISTROS, SHELLS, TERMINALS } from "@/data/options";
 import { getFieldErrors, setupSchema, type FieldErrors } from "@/data/schemas";
 import type {
@@ -54,7 +55,8 @@ function getInitialValues(setup: TSetup | undefined): TSetupFormState {
 
 export default function SetupFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { user, setups, addSetup, updateSetup } = useApp();
+  const { user } = useAuth();
+  const { setups, addSetup, updateSetup } = useSetups();
 
   const isEditing = id !== undefined;
   const existingSetup = isEditing

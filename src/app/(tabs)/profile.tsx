@@ -8,23 +8,20 @@ import AppScreen from "@/components/layout/AppScreen";
 import SetupCard from "@/components/layout/SetupCard";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import { useAppStatus } from "@/context/AppStatusContext";
+import { useQueue } from "@/context/QueueContext";
+import { useSetups } from "@/context/SetupsContext";
 import type { TSetup } from "@/data/types";
 
 const SECTIONS = ["My setups", "Try Later"] as const;
 type TSection = (typeof SECTIONS)[number];
 
 export default function ProfileScreen() {
-  const {
-    user,
-    setups,
-    queuedSetups,
-    getUserName,
-    logout,
-    resetDemoData,
-    saveError,
-    dismissSaveError,
-  } = useApp();
+  const { user, getUserName, logout } = useAuth();
+  const { setups } = useSetups();
+  const { queuedSetups } = useQueue();
+  const { resetDemoData, saveError, dismissSaveError } = useAppStatus();
   const [section, setSection] = useState<TSection>("My setups");
 
   // simple type guard, since the tabs layout already handles the auth guard

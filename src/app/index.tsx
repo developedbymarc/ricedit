@@ -7,11 +7,12 @@ import AppLoader from "@/components/ui/feedback/AppLoader";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import { useAppStatus } from "@/context/AppStatusContext";
 
 export default function WelcomeScreen() {
-  const { isLoading, loadError, retryLoad, user, hasSeenWalkthrough } =
-    useApp();
+  const { isLoading, loadError, retryLoad } = useAppStatus();
+  const { user, hasSeenWalkthrough } = useAuth();
 
   console.log(hasSeenWalkthrough);
 

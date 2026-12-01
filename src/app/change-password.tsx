@@ -4,14 +4,13 @@ import { Alert } from "react-native";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
-import AppFormField from "@/components/ui/form/AppFormField";
 import AppPasswordField from "@/components/ui/form/AppPasswordField";
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import { changePasswordSchema, getFieldErrors, type FieldErrors } from "@/data/schemas";
 import { goBack } from "@/lib/utils/navigation";
 
 export default function ChangePasswordScreen() {
-  const { user, resetPassword } = useApp();
+  const { user, resetPassword } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");

@@ -4,13 +4,14 @@ import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 
 import { Colors } from "@/constants/theme";
-import AppProvider, { useApp } from "@/context/AppContext";
+import AppProvider from "@/context/AppContext";
+import { useAppStatus } from "@/context/AppStatusContext";
 import { useTheme } from "@/hooks/useTheme";
 
 SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
-  const { isLoading } = useApp();
+  const { isLoading } = useAppStatus();
   const theme = useTheme();
 
   useEffect(() => {

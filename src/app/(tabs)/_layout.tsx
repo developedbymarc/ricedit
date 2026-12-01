@@ -1,11 +1,13 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Redirect, Tabs } from "expo-router";
 
-import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import { useAppStatus } from "@/context/AppStatusContext";
 import { useTheme } from "@/hooks/useTheme";
 
 export default function TabsLayout() {
-  const { user, isLoading } = useApp();
+  const { user } = useAuth();
+  const { isLoading } = useAppStatus();
   const theme = useTheme();
 
   if (isLoading === false && user === null) {
