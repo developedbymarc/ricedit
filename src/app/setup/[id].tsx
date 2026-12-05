@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { openBrowserAsync } from "expo-web-browser";
 import { Alert, Image, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
@@ -8,6 +7,7 @@ import AppScreen from "@/components/layout/AppScreen";
 import ReportForm from "@/components/layout/ReportForm";
 import ReportItem from "@/components/layout/ReportItem";
 import AppButton from "@/components/ui/general/AppButton";
+import AppExternalLink from "@/components/ui/general/AppExternalLink";
 import AppText from "@/components/ui/general/AppText";
 import AppView from "@/components/ui/general/AppView";
 import { Radius, Spacing } from "@/constants/theme";
@@ -61,24 +61,16 @@ export default function SetupDetailsScreen() {
   const hasReported =
     user !== null && reports.some((report) => report.userId === user.id);
 
-  async function openRepo() {
-    try {
-      await openBrowserAsync(repoUrl);
-    } catch {
-      Alert.alert("Could not open the repo link.");
-    }
-  }
-
-  function openEditForm() {
+  const openEditForm = () => {
     router.push({ pathname: "/setup-form", params: { id: setupId } });
-  }
+  };
 
-  function handleDelete() {
+  const handleDelete = () => {
     goBack("/feed");
     deleteSetup(setupId);
-  }
+  };
 
-  function confirmDelete() {
+  const confirmDelete = () => {
     Alert.alert(
       "Delete setup?",
       "This also removes its reports and Try Later entries.",
@@ -87,23 +79,23 @@ export default function SetupDetailsScreen() {
         { text: "Delete", style: "destructive", onPress: handleDelete },
       ],
     );
-  }
+  };
 
-  function handleSaveToQueue() {
+  const handleSaveToQueue = () => {
     saveToQueue(setupId, "to try");
-  }
+  };
 
-  function handleStatusChange(status: TQueueStatus) {
+  const handleStatusChange = (status: TQueueStatus) => {
     changeQueueStatus(setupId, status);
-  }
+  };
 
-  function handleRemoveFromQueue() {
+  const handleRemoveFromQueue = () => {
     removeFromQueue(setupId);
-  }
+  };
 
-  function handleReportSubmit(values: TReportValues) {
+  const handleReportSubmit = (values: TReportValues) => {
     addReport(setupId, values.distro as TDistro, values.verdict as TVerdict);
-  }
+  };
 
   return (
     <AppScreen>
@@ -112,28 +104,29 @@ export default function SetupDetailsScreen() {
         by {getUserName(setup.ownerId)}
       </AppText>
       <AppView themeColor="backgroundElement" style={styles.box}>
-        {setup.thumbnailUrl ? <Image
-          source={{ uri: setup.thumbnailUrl }}
-          style={{
-            width: "100%",
-            aspectRatio: 16 / 9,
-            borderRadius: Radius.medium,
-          }}
-        /> : <AppText>No image was provided</AppText>}
-      </AppView>
-      <AppView themeColor="backgroundElement" style={styles.box}>
-        <AppText type="code">Distro: {setup.distro}</AppText>
-        <AppText type="code">DE/WM: {setup.dewm}</AppText>
-        <AppText type="code">Shell: {setup.shell}</AppText>
-        <AppText type="code">Terminal: {setup.terminal}</AppText>
+        {setup.thumbnailUrl ? (
+          <Image
+            source={{ uri: setup.thumbnailUrl }}
+            style={styles.thumbnail}
+          />
+        ) : (
+          <AppText>No image was provided</AppText>
+        )}
+        <View>
+          <AppText type="code">Distro: {setup.distro}</AppText>
+          <AppText type="code">DE/WM: {setup.dewm}</AppText>
+          <AppText type="code">Shell: {setup.shell}</AppText>
+          <AppText type="code">Terminal: {setup.terminal}</AppText>
+        </View>
       </AppView>
 
       <AppText>{setup.description}</AppText>
 
-      <AppButton
-        content={{ text: "Open repo", order: ["text", "icon"] }}
-        onPress={openRepo}
-      />
+      <AppExternalLink href={repoUrl}>
+        <AppText type="smallBold" themeColor="accent">
+          Open Repo
+        </AppText>
+      </AppExternalLink>
 
       {isOwner ? (
         <View style={styles.section}>
@@ -199,11 +192,18 @@ export default function SetupDetailsScreen() {
   );
 }
 
+
+
 const styles = StyleSheet.create({
   box: {
     padding: Spacing.three,
     borderRadius: Radius.medium,
     gap: Spacing.one,
+  },
+  thumbnail: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    borderRadius: Radius.medium,
   },
   section: { gap: Spacing.three, marginTop: Spacing.three },
   sectionTitle: { fontSize: 20, fontWeight: "700" },

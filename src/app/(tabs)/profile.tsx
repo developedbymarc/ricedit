@@ -29,19 +29,19 @@ export default function ProfileScreen() {
 
   const mySetups = setups.filter((item) => item.ownerId === user.id);
 
-  function openSetup(setup: TSetup) {
+  const openSetup = (setup: TSetup) => {
     router.push({ pathname: "/setup/[id]", params: { id: setup.id } });
   }
 
-  function handleLogout() {
+  const handleLogout = () => {
     logout({ onSuccess: () => router.replace("/") });
   }
 
-  function handleReset() {
+  const handleReset = () => {
     resetDemoData({ onSuccess: () => router.replace("/") });
   }
 
-  function confirmReset() {
+  const confirmReset = () => {
     Alert.alert(
       "Reset demo data?",
       "This restores the mock data, signs you out and shows the walkthrough again.",

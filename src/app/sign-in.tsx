@@ -29,7 +29,6 @@ export default function SignInScreen() {
 
     signIn(parsed.data.email, parsed.data.password, {
       onSuccess: () => {
-        console.log("signing in");
         router.replace("/feed")
       },
       onError: setFormError,

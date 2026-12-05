@@ -14,8 +14,6 @@ export default function WelcomeScreen() {
   const { isLoading, loadError, retryLoad } = useAppStatus();
   const { user, hasSeenWalkthrough } = useAuth();
 
-  console.log(hasSeenWalkthrough);
-
   useEffect(() => {
     if (isLoading || loadError.length !== 0) return;
 
