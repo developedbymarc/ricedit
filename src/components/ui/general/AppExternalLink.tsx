@@ -6,6 +6,7 @@ import {
 import { type ComponentProps, type ReactNode } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -14,7 +15,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
-import { Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 
 type TAppExternalLinkProps = Omit<
@@ -41,12 +42,23 @@ export default function AppExternalLink({
       {...linkProps}
       href={href as Href}
       onPress={async (event) => {
-        if (process.env.EXPO_OS !== 'web') {
+        if (Platform.OS !== "web") {
           event.preventDefault();
           try {
-            await openBrowserAsync(href, {
-              presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
-            });
+            Alert.alert("Opening external link...", href, [
+              {
+                text: "Cancel",
+                style: "cancel",
+              },
+              {
+                text: "Open",
+                onPress: async () => {
+                  await openBrowserAsync(href, {
+                    presentationStyle: WebBrowserPresentationStyle.CURRENT_CONTEXT,
+                  });
+                },
+              },
+            ]);
           } catch {
             Alert.alert("Could not open the external link.");
           }
@@ -88,7 +100,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: Spacing.two,
+    gap: Spacing.one,
   },
   pressed: { opacity: 0.8 },
 });

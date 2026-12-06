@@ -99,6 +99,8 @@ export const mockReports: TReport[] = [
     userName: "Alex",
     distro: "Arch",
     verdict: "worked",
+    note: "No issues on a fresh install.",
+    createdAt: 1796544000000,
   },
   {
     id: "r2",
@@ -107,6 +109,8 @@ export const mockReports: TReport[] = [
     userName: "Jo",
     distro: "Arch",
     verdict: "worked",
+    note: "",
+    createdAt: 1796544001000,
   },
   {
     id: "r3",
@@ -115,6 +119,8 @@ export const mockReports: TReport[] = [
     userName: "Riya",
     distro: "Fedora",
     verdict: "worked",
+    note: "Needed a small change to the display manager config.",
+    createdAt: 1796544002000,
   },
   {
     id: "r4",
@@ -123,6 +129,8 @@ export const mockReports: TReport[] = [
     userName: "Lee",
     distro: "Debian",
     verdict: "worked",
+    note: "",
+    createdAt: 1796544003000,
   },
   {
     id: "r5",
@@ -131,6 +139,8 @@ export const mockReports: TReport[] = [
     userName: "Omar",
     distro: "NixOS",
     verdict: "broke",
+    note: "Could not get the status bar scripts to run.",
+    createdAt: 1796544004000,
   },
   {
     id: "r6",
@@ -139,6 +149,8 @@ export const mockReports: TReport[] = [
     userName: "Alex",
     distro: "NixOS",
     verdict: "needed tweaks",
+    note: "Fixed it by installing the missing font package.",
+    createdAt: 1796544005000,
   },
 ];
 

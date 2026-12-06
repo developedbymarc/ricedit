@@ -68,7 +68,8 @@ export type TReport = {
   userName: string;
   distro: TDistro;
   verdict: TVerdict;
-  // note: string;
+  note: string;
+  createdAt: number;
 };
 
 // everything saved into asyncstorage

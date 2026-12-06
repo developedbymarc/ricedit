@@ -282,7 +282,9 @@ export const getReportsForSetup = async (
   setupId: string,
 ): Promise<TActionResult<TReport[], "Failed to fetch reports">> => {
   const { reports } = await storage.loadAppData();
-  const setupReports = reports.filter((r) => r.setupId === setupId);
+  const setupReports = reports
+    .filter((r) => r.setupId === setupId)
+    .sort((a, b) => b.createdAt - a.createdAt);
   return { success: true, data: setupReports };
 };
 
@@ -290,6 +292,7 @@ export const addReport = async (
   setupId: string,
   distro: TDistro,
   verdict: TVerdict,
+  note: string,
 ): Promise<
   TActionResult<"Report added successfully", "Failed to add report">
 > => {
@@ -310,6 +313,11 @@ export const addReport = async (
     userName: user.userName,
     distro,
     verdict,
+    note,
+    createdAt: Math.max(
+      Date.now(),
+      ...appData.reports.map((report) => report.createdAt + 1),
+    ),
   };
 
   appData.reports.push(newReport);

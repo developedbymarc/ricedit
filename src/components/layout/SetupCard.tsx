@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import AppView from "@/components/ui/general/AppView";
 import { Radius, Spacing, Typography } from "@/constants/theme";
 import AppText from "@/components/ui/general/AppText";
+import { useReports } from "@/context/ReportsContext";
 
 export type TSetupCardProps = {
   setup: TSetup;
@@ -13,6 +14,11 @@ export type TSetupCardProps = {
 
 export default function SetupCard({ setup, ownerName, onOpen }: TSetupCardProps) {
   const theme = useTheme();
+  const { getReportsForSetup } = useReports();
+  const reports = getReportsForSetup(setup.id);
+  const workedCount = reports.filter((report) => report.verdict === "worked").length;
+  const tweaksCount = reports.filter((report) => report.verdict === "needed tweaks").length;
+  const brokeCount = reports.filter((report) => report.verdict === "broke").length;
 
   return (
     <Pressable onPress={() => { onOpen(setup) }} accessibilityRole="button">
@@ -37,32 +43,53 @@ export default function SetupCard({ setup, ownerName, onOpen }: TSetupCardProps)
           style={styles.thumbnail}
           resizeMode="cover"
         />
-        <AppText type="small" numberOfLines={2}>
-          {setup.description}
-        </AppText>
+        {reports.length === 0 ? (
+          <AppText type="small" themeColor="textSecondary">
+            No compatibility reports yet
+          </AppText>
+        ) : (
+          <View style={styles.reportSummary}>
+            <AppText type="smallBold" themeColor="success">
+              Worked: {workedCount}
+            </AppText>
+            <AppText type="smallBold" themeColor="warning">
+              Needed tweaks: {tweaksCount}
+            </AppText>
+            <AppText type="smallBold" themeColor="danger">
+              Broke: {brokeCount}
+            </AppText>
+          </View>
+        )}
       </AppView>
     </Pressable>
   )
 }
 
-const cardPadding = Spacing.three
+const cardPadding = Spacing.two;
+const cardRadius = Radius.medium;
 
 const styles = StyleSheet.create({
   card: {
     padding: cardPadding,
-    borderRadius: Radius.small + cardPadding,
+    borderRadius: cardRadius,
     borderWidth: 1,
     gap: Spacing.two,
   },
   thumbnail: {
     minWidth: "100%",
     aspectRatio: 16 / 9,
-    borderRadius: Radius.small,
+    borderRadius: cardRadius - cardPadding,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center"
+  },
+  reportSummary: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: Spacing.two,
+    rowGap: Spacing.half,
   },
   title: {
     flex: 1,

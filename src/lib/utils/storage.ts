@@ -20,7 +20,29 @@ export const loadAppData = async (): Promise<TAppData> => {
     return await reset();
   };
 
-  return JSON.parse(data) as TAppData;
+  const appData = JSON.parse(data) as TAppData;
+  const needsReportMigration = appData.reports.some(
+    (report) =>
+      typeof report.note !== "string" || typeof report.createdAt !== "number",
+  );
+
+  if (!needsReportMigration) return appData;
+
+  const migrationTime = Date.now();
+  const migratedData: TAppData = {
+    ...appData,
+    reports: appData.reports.map((report, index) => ({
+      ...report,
+      note: typeof report.note === "string" ? report.note : "",
+      createdAt:
+        typeof report.createdAt === "number"
+          ? report.createdAt
+          : migrationTime - (appData.reports.length - index),
+    })),
+  };
+
+  await AsyncStorage.setItem(APP_DATA_KEY, JSON.stringify(migratedData));
+  return migratedData;
 };
 
 /**

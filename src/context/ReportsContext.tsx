@@ -11,6 +11,7 @@ export type TReportsContext = {
     setupId: string,
     distro: TDistro,
     verdict: TVerdict,
+    note: string,
     callbacks?: TActionCallbacks<
       "Report added successfully",
       "Failed to add report"
@@ -35,10 +36,12 @@ export function ReportsProvider({ children }: TReportsProviderProps) {
 
   const value: TReportsContext = {
     getReportsForSetup: (setupId) =>
-      data.reports.filter((report) => report.setupId === setupId),
-    addReport: (setupId, distro, verdict, callbacks) =>
+      data.reports
+        .filter((report) => report.setupId === setupId)
+        .sort((a, b) => b.createdAt - a.createdAt),
+    addReport: (setupId, distro, verdict, note, callbacks) =>
       runMutation(
-        setupApi.addReport(setupId, distro, verdict),
+        setupApi.addReport(setupId, distro, verdict, note),
         callbacks,
         "Could not save your compatibility report.",
       ),

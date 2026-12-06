@@ -15,7 +15,8 @@ import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
 import AppTextInput from "@/components/ui/form/AppTextInput";
 import AppView from "@/components/ui/general/AppView";
-import { Spacing } from "@/constants/theme";
+import AppCollapsible from "@/components/ui/general/AppCollapsible";
+import { Radius, Spacing } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useAppStatus } from "@/context/AppStatusContext";
 import { useSetups } from "@/context/SetupsContext";
@@ -47,6 +48,7 @@ export default function FeedScreen() {
   const [dewm, setDewm] = useState<TDewmFilter>("Any");
   const [shell, setShell] = useState<TShellFilter>("Any");
   const [terminal, setTerminal] = useState<TTerminalFilter>("Any");
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
 
@@ -124,22 +126,11 @@ export default function FeedScreen() {
         <View style={styles.footer}>
           <AppButton
             variant="secondary"
-            style={styles.footerButton}
+            style={styles.backToTopButton}
             content={{
-              text: "Back to filters",
               icon: "arrow-up-outline",
             }}
             onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
-          />
-          <AppButton
-            variant="secondary"
-            style={styles.footerButton}
-            content={{
-              text: "Clear filters",
-              icon: "close-outline",
-            }}
-            disabled={!hasActiveFilters}
-            onPress={clearFilters}
           />
         </View>
       }
@@ -152,31 +143,50 @@ export default function FeedScreen() {
         placeholder="Search setups, distros, terminals..."
         autoCapitalize="none"
         autoCorrect={false}
+        onFocus={() => setFiltersExpanded(true)}
       />
-      <AppChipSelect
-        label="Distro"
-        options={DISTRO_FILTERS}
-        selected={distro}
-        onChange={setDistro}
-      />
-      <AppChipSelect
-        label="DE / WM"
-        options={DEWM_FILTERS}
-        selected={dewm}
-        onChange={setDewm}
-      />
-      <AppChipSelect
-        label="Shell"
-        options={SHELL_FILTERS}
-        selected={shell}
-        onChange={setShell}
-      />
-      <AppChipSelect
-        label="Terminal"
-        options={TERMINAL_FILTERS}
-        selected={terminal}
-        onChange={setTerminal}
-      />
+      <AppCollapsible
+        expanded={filtersExpanded}
+        onExpandedChange={setFiltersExpanded}
+        showLabel="Show filters"
+        hideLabel="Hide filters"
+        headerAction={
+          <AppButton
+            variant="secondary"
+            content={{
+              text: "Clear filters",
+              icon: "close-outline",
+            }}
+            disabled={!hasActiveFilters}
+            onPress={clearFilters}
+          />
+        }
+      >
+        <AppChipSelect
+          label="Distro"
+          options={DISTRO_FILTERS}
+          selected={distro}
+          onChange={setDistro}
+        />
+        <AppChipSelect
+          label="DE / WM"
+          options={DEWM_FILTERS}
+          selected={dewm}
+          onChange={setDewm}
+        />
+        <AppChipSelect
+          label="Shell"
+          options={SHELL_FILTERS}
+          selected={shell}
+          onChange={setShell}
+        />
+        <AppChipSelect
+          label="Terminal"
+          options={TERMINAL_FILTERS}
+          selected={terminal}
+          onChange={setTerminal}
+        />
+      </AppCollapsible>
 
       {setups.length === 0 ? (
         <AppView themeColor="backgroundElement" style={styles.emptyState}>
@@ -215,12 +225,18 @@ export default function FeedScreen() {
 
 const styles = StyleSheet.create({
   footer: {
-    flexDirection: "row",
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
+    position: "absolute",
+    right: Spacing.four,
+    bottom: Spacing.four,
+    zIndex: 10,
+    elevation: 4,
   },
-  footerButton: { flex: 1 },
+  backToTopButton: {
+    width: 48,
+    height: 48,
+    paddingHorizontal: 0,
+    borderRadius: Radius.full,
+  },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",

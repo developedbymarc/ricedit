@@ -64,6 +64,7 @@ export type TSetupValues = z.infer<typeof setupSchema>;
 export const reportSchema = z.object({
   distro: z.string().min(1, "Choose your distro."),
   verdict: z.string().min(1, "Choose a verdict."),
+  note: z.string().trim().max(280, "Keep the note under 280 characters."),
 });
 export type TReportValues = z.infer<typeof reportSchema>;
 

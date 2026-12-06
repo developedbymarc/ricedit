@@ -52,6 +52,8 @@ export default function AppChipSelect<T extends string>({
               <AppText
                 type="small"
                 themeColor={isSelected ? "accentForeground" : "text"}
+                numberOfLines={1}
+                style={styles.optionText}
               >
                 {option}
               </AppText>
@@ -68,9 +70,11 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   row: { gap: Spacing.two },
   chip: {
+    flexShrink: 0,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.full,
     borderWidth: 1,
   },
+  optionText: { flexShrink: 0 },
 });

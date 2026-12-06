@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
-import AppFormField from "@/components/ui/form/AppFormField";
+import AppTextInput from "@/components/ui/form/AppTextInput";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
 import { Spacing } from "@/constants/theme";
@@ -63,7 +63,23 @@ export default function ReportForm({
         onChange={setDistro}
         error={errors.distro}
       />
-      {/* add notes maybe here in the future? */}
+      <View style={styles.noteField}>
+        <AppText type="smallBold">Note (optional)</AppText>
+        <AppTextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder="What worked, what needed fixing, or what went wrong?"
+          multiline
+          maxLength={280}
+          textAlignVertical="top"
+          style={styles.noteInput}
+        />
+        {errors.note && (
+          <AppText type="small" themeColor="danger">
+            {errors.note}
+          </AppText>
+        )}
+      </View>
 
       <AppButton
         content={{
@@ -77,4 +93,6 @@ export default function ReportForm({
 
 const styles = StyleSheet.create({
   form: { gap: Spacing.three },
+  noteField: { gap: Spacing.one },
+  noteInput: { minHeight: 100 },
 });
