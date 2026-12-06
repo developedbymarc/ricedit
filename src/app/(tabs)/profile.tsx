@@ -64,7 +64,6 @@ export default function ProfileScreen() {
               actionContent: {
                 text: "Dismiss",
                 icon: "close-outline",
-                order: ["text", "icon"],
               },
               onAction: dismissSaveError,
             },
@@ -78,17 +77,17 @@ export default function ProfileScreen() {
 
       <AppButton
         variant="secondary"
-        content={{ text: "Edit profile", order: ["text", "icon"] }}
+        content={{ text: "Edit profile" }}
         onPress={() => router.push("/edit-profile")}
       />
       <AppButton
         variant="secondary"
-        content={{ text: "Reset password", order: ["text", "icon"] }}
+        content={{ text: "Reset password" }}
         onPress={() => router.push("/change-password")}
       />
       <AppButton
         variant="danger"
-        content={{ text: "Log out", order: ["text", "icon"] }}
+        content={{ text: "Log out" }}
         onPress={handleLogout}
       />
 
@@ -107,7 +106,6 @@ export default function ProfileScreen() {
               actionContent: {
                 text: "Create setup",
                 icon: "add-outline",
-                order: ["text", "icon"],
               },
               onAction: () => router.push("/setup-form"),
             },
@@ -134,7 +132,6 @@ export default function ProfileScreen() {
               actionContent: {
                 text: "Browse the feed",
                 icon: "arrow-forward-outline",
-                order: ["text", "icon"],
               },
               onAction: () => router.navigate("/feed"),
             },
@@ -158,7 +155,7 @@ export default function ProfileScreen() {
 
       <AppButton
         variant="secondary"
-        content={{ text: "Reset demo data (testing)", order: ["text", "icon"] }}
+        content={{ text: "Reset demo data (testing)" }}
         onPress={confirmReset}
       />
     </AppScreen>

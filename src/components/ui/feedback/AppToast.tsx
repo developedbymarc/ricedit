@@ -6,10 +6,12 @@ import { Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import AppView from "@/components/ui/general/AppView";
 import AppText from "@/components/ui/general/AppText";
-import AppButton, { type TAppButtonProps } from "@/components/ui/general/AppButton";
+import AppButton, {
+  type TButtonContent,
+} from "@/components/ui/general/AppButton";
 
 type TToastAction = {
-  actionContent: TAppButtonProps["content"];
+  actionContent: TButtonContent;
   onAction: () => void;
 }
 
@@ -65,7 +67,7 @@ export default function AppToast({
       )}
       {actions.map(({ actionContent, onAction }, index) => (
         <AppButton
-          key={`${actionContent.text ?? "action"}-${index}`}
+          key={`${"text" in actionContent ? actionContent.text : actionContent.icon}-${index}`}
           content={actionContent}
           onPress={onAction}
         />

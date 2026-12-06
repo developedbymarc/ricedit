@@ -57,12 +57,12 @@ export default function EditProfileScreen() {
       {formError ? <AppText themeColor="danger">{formError}</AppText> : null}
 
       <AppButton
-        content={{ text: "Save profile", order: ["text", "icon"] }}
+        content={{ text: "Save profile" }}
         onPress={handleSave}
       />
       <AppButton
         variant="secondary"
-        content={{ text: "Cancel", order: ["text", "icon"] }}
+        content={{ text: "Cancel" }}
         onPress={() => goBack("/profile")}
       />
     </AppScreen>

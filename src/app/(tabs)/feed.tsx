@@ -94,7 +94,6 @@ export default function FeedScreen() {
               actionContent: {
                 text: "Try again",
                 icon: "reload-outline",
-                order: ["text", "icon"],
               },
               onAction: retryLoad,
             },
@@ -110,7 +109,6 @@ export default function FeedScreen() {
               actionContent: {
                 text: "Dismmiss",
                 icon: "close-outline",
-                order: ["text", "icon"],
               },
               onAction: dismissSaveError,
             },
@@ -130,7 +128,6 @@ export default function FeedScreen() {
             content={{
               text: "Back to filters",
               icon: "arrow-up-outline",
-              order: ["text", "icon"],
             }}
             onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
           />
@@ -140,7 +137,6 @@ export default function FeedScreen() {
             content={{
               text: "Clear filters",
               icon: "close-outline",
-              order: ["text", "icon"],
             }}
             disabled={!hasActiveFilters}
             onPress={clearFilters}
@@ -192,7 +188,6 @@ export default function FeedScreen() {
             content={{
               text: "Create setup",
               icon: "add-outline",
-              order: ["text", "icon"],
             }}
             onPress={openCreateForm}
           />

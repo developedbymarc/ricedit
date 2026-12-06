@@ -39,7 +39,6 @@ export default function WelcomeScreen() {
               actionContent: {
                 text: "Try again",
                 icon: "reload-outline",
-                order: ["text", "icon"],
               },
               onAction: retryLoad,
             },
@@ -68,12 +67,12 @@ export default function WelcomeScreen() {
       </AppText>
 
       <AppButton
-        content={{ text: "Sign in", order: ["text", "icon"] }}
+        content={{ text: "Sign in" }}
         onPress={() => router.replace("/sign-in")}
       />
       <AppButton
         variant="secondary"
-        content={{ text: "Create account", order: ["text", "icon"] }}
+        content={{ text: "Create account" }}
         onPress={() => router.replace("/sign-up")}
       />
     </AppScreen>

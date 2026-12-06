@@ -15,12 +15,34 @@ import AppText from "@/components/ui/general/AppText";
 
 type TButtonVariant = "primary" | "secondary" | "danger";
 
+type TTextOnlyButtonContent = {
+  text: string;
+  icon?: never;
+  order?: never;
+};
+
+type TIconOnlyButtonContent = {
+  icon: IoniconsIconName;
+  text?: never;
+  order?: never;
+};
+
+type TTextAndIconButtonContent = {
+  text: string;
+  icon: IoniconsIconName;
+  order?: ["text", "icon"] | ["icon", "text"];
+};
+
+/** Support for buttons with text, icon, or both. */
+export type TButtonContent =
+  | TTextOnlyButtonContent
+  | TIconOnlyButtonContent
+  | TTextAndIconButtonContent;
+
+const defaultContentOrder: TButtonContent["order"] = ["text", "icon"];
+
 export type TAppButtonProps = Omit<PressableProps, "children" | "style"> & {
-  content: {
-    text?: string;
-    icon?: IoniconsIconName;
-    order: ["text", "icon"] | ["icon", "text"];
-  };
+  content: TButtonContent;
   variant?: TButtonVariant;
   style?: StyleProp<ViewStyle>;
 };
@@ -61,10 +83,11 @@ export default function AppButton({
         style,
       ]}
     >
-      {content.order.map((e) => {
+      {(content.order ?? defaultContentOrder!).map((e) => {
         switch (e) {
           case "text":
             return (
+              "text" in content &&
               content.text && (
                 <AppText key={e} themeColor={textColor} style={styles.text}>
                   {content.text}
@@ -72,7 +95,9 @@ export default function AppButton({
               )
             );
           case "icon":
-            return content.icon && <Ionicons key={e} name={content.icon} color={theme[textColor]} />;
+            return "icon" in content && content.icon ? (
+              <Ionicons key={e} name={content.icon} color={theme[textColor]} />
+            ) : null;
         }
       })}
     </Pressable>
@@ -88,7 +113,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
-    gap: Spacing.one
+    gap: Spacing.one,
   },
   text: {
     fontWeight: "700",

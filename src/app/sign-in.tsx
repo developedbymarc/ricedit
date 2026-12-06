@@ -69,20 +69,19 @@ export default function SignInScreen() {
       {formError ? <AppText themeColor="danger">{formError}</AppText> : null}
 
       <AppButton
-        content={{ text: "Sign in", order: ["text", "icon"] }}
+        content={{ text: "Sign in" }}
 
         onPress={handleSignIn}
       />
       <AppButton
         variant="secondary"
-        content={{ text: "Create an account", order: ["text", "icon"] }}
+        content={{ text: "Create an account" }}
         onPress={() => router.replace("/sign-up")}
       />
       <AppButton
         variant="secondary"
         content={{
           text: "Back to welcome",
-          order: ["text", "icon"],
         }}
         onPress={() => router.replace("/")}
       />

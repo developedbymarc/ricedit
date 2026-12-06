@@ -42,7 +42,6 @@ export default function SetupDetailsScreen() {
             {
               actionContent: {
                 text: "Back to feed",
-                order: ["text", "icon"],
               },
               onAction: () => goBack("/feed"),
             },
@@ -132,12 +131,12 @@ export default function SetupDetailsScreen() {
         <View style={styles.section}>
           <AppButton
             variant="secondary"
-            content={{ text: "Edit setup", order: ["text", "icon"] }}
+            content={{ text: "Edit setup" }}
             onPress={openEditForm}
           />
           <AppButton
             variant="danger"
-            content={{ text: "Delete setup", order: ["text", "icon"] }}
+            content={{ text: "Delete setup" }}
             onPress={confirmDelete}
           />
         </View>
@@ -146,7 +145,7 @@ export default function SetupDetailsScreen() {
           <AppText style={styles.sectionTitle}>Try Later</AppText>
           {queueEntry === null ? (
             <AppButton
-              content={{ text: "Save to Try Later", order: ["text", "icon"] }}
+              content={{ text: "Save to Try Later" }}
               onPress={handleSaveToQueue}
             />
           ) : (
@@ -161,7 +160,6 @@ export default function SetupDetailsScreen() {
                 variant="secondary"
                 content={{
                   text: "Remove from Try Later",
-                  order: ["text", "icon"],
                 }}
                 onPress={handleRemoveFromQueue}
               />

@@ -93,7 +93,7 @@ export default function ChangePasswordScreen() {
       {formError ? <AppText themeColor="danger">{formError}</AppText> : null}
 
       <AppButton
-        content={{ text: "Update password", order: ["text", "icon"] }}
+        content={{ text: "Update password" }}
         onPress={handleSave}
       />
     </AppScreen>

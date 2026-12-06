@@ -73,12 +73,10 @@ export default function WalkthroughScreen() {
           isLastSlide
             ? {
                 text: "Get started",
-                order: ["text", "icon"],
               }
             : {
                 text: "Next",
                 icon: "arrow-forward-outline",
-                order: ["text", "icon"],
               }
         }
         onPress={next}
@@ -89,7 +87,6 @@ export default function WalkthroughScreen() {
           content={{
             text: "Skip",
             icon: "arrow-forward-outline",
-            order: ["text", "icon"],
           }}
           onPress={finish}
         />

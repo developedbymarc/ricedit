@@ -68,8 +68,6 @@ export default function ReportForm({
       <AppButton
         content={{
           text: hasReported ? "Update report" : "Submit report",
-          icon: undefined,
-          order: ["text", "icon"],
         }}
         onPress={handleSubmit}
       />

@@ -98,7 +98,6 @@ export default function SignUpScreen() {
       <AppButton
         content={{
           text: "Create account",
-          order: ["text", "icon"],
         }}
         onPress={handleSignUp}
       />
@@ -106,7 +105,6 @@ export default function SignUpScreen() {
         variant="secondary"
         content={{
           text: "I already have an account",
-          order: ["text", "icon"],
         }}
         onPress={() => router.replace("/sign-in")}
       />

@@ -82,7 +82,6 @@ export default function SetupFormScreen() {
             {
               actionContent: {
                 text: "Back to feed",
-                order: ["text", "icon"],
               },
               onAction: () => goBack("/feed"),
             },
@@ -106,7 +105,6 @@ export default function SetupFormScreen() {
             {
               actionContent: {
                 text: "Back to feed",
-                order: ["text", "icon"],
               },
               onAction: () => goBack("/feed"),
             },
@@ -232,13 +230,12 @@ export default function SetupFormScreen() {
         <AppButton
           content={{
             text: isEditing ? "Save changes" : "Publish setup",
-            order: ["text", "icon"],
           }}
           onPress={handleSave}
         />
         <AppButton
           variant="secondary"
-          content={{ text: "Cancel", order: ["text", "icon"] }}
+          content={{ text: "Cancel" }}
           onPress={() => goBack("/feed")}
         />
       </AppScreen>
