@@ -10,7 +10,7 @@ import AppButton from "@/components/ui/general/AppButton";
 import AppExternalLink from "@/components/ui/general/AppExternalLink";
 import AppText from "@/components/ui/general/AppText";
 import AppView from "@/components/ui/general/AppView";
-import { Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, Typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useQueue } from "@/context/QueueContext";
 import { useReports } from "@/context/ReportsContext";
@@ -204,5 +204,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.medium,
   },
   section: { gap: Spacing.three, marginTop: Spacing.three },
-  sectionTitle: { fontSize: 20, fontWeight: "700" },
+  sectionTitle: Typography.sectionTitle,
 });

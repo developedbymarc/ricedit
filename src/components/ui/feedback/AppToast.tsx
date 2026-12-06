@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
-import { Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import AppView from "@/components/ui/general/AppView";
 import AppText from "@/components/ui/general/AppText";
@@ -91,8 +91,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center" },
   title: {
     flex: 1,
-    fontSize: 18,
-    fontWeight: "700",
+    ...Typography.cardTitle,
   },
   dismissButton: { padding: Spacing.one },
   centerText: { textAlign: "left" },

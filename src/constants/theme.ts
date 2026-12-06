@@ -109,6 +109,56 @@ export const Radius = {
   full: 9999,
 } as const;
 
+export const Typography = {
+  small: {
+    fontSize: 12,
+    lineHeight: 20,
+    fontWeight: 500,
+  },
+  smallBold: {
+    fontSize: 12,
+    lineHeight: 20,
+    fontWeight: 700,
+  },
+  default: {
+    fontSize: 14,
+    lineHeight: 24,
+    fontWeight: 500,
+  },
+  defaultBold: {
+    fontSize: 14,
+    lineHeight: 24,
+    fontWeight: 700,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 700,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: 700,
+  },
+  title: {
+    fontSize: 36,
+    lineHeight: 52,
+    fontWeight: 600,
+  },
+  subtitle: {
+    fontSize: 24,
+    lineHeight: 44,
+    fontWeight: 600,
+  },
+  link: {
+    fontSize: 14,
+    lineHeight: 24,
+  },
+  code: {
+    fontFamily: Fonts.mono,
+    fontSize: 12,
+    fontWeight: 500,
+  },
+} as const;
+
 export const BottomTabInset = Platform.select({
   ios: 50,
   android: 80,

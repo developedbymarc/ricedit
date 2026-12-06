@@ -1,4 +1,4 @@
-import { Radius, Spacing, ThemeColor } from "@/constants/theme";
+import { Radius, Spacing, ThemeColor, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import {
   Pressable,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   text: {
-    fontWeight: "700",
+    ...Typography.defaultBold,
   },
   pressed: {
     opacity: 0.8,

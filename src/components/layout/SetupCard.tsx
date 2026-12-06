@@ -2,7 +2,7 @@ import { TSetup } from "@/data/types";
 import { useTheme } from "@/hooks/useTheme";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import AppView from "@/components/ui/general/AppView";
-import { Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, Typography } from "@/constants/theme";
 import AppText from "@/components/ui/general/AppText";
 
 export type TSetupCardProps = {
@@ -66,7 +66,6 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 18,
-    fontWeight: "700"
+    ...Typography.cardTitle,
   }
 })

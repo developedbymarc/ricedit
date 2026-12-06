@@ -1,5 +1,5 @@
 import { StyleSheet, TextInput, type TextInputProps } from "react-native";
-import { Radius, Spacing } from "@/constants/theme";
+import { Radius, Spacing, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 
 export type TAppTextInputProps = TextInputProps;
@@ -32,6 +32,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.medium,
     borderWidth: 1,
-    fontSize: 16,
+    ...Typography.default,
   },
 });
