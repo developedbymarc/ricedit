@@ -54,7 +54,7 @@ export default function WelcomeScreen() {
   return (
     <AppScreen centered edges={["top", "bottom"]}>
       <Image
-        source={require("@/assets/images/ricedit-wave.png")}
+        source={require("@/assets/images/icon.png")}
         style={styles.mascot}
         resizeMode="contain"
         accessibilityLabel="Ricedit penguin mascot waving"

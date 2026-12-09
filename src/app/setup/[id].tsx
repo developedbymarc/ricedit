@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Image, StyleSheet, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
@@ -9,6 +9,7 @@ import ReportForm from "@/components/layout/ReportForm";
 import ReportItem from "@/components/layout/ReportItem";
 import AppCollapsible from "@/components/ui/general/AppCollapsible";
 import AppButton from "@/components/ui/general/AppButton";
+import AppDivider from "@/components/ui/general/AppDivider";
 import AppExternalLink from "@/components/ui/general/AppExternalLink";
 import AppText from "@/components/ui/general/AppText";
 import AppView from "@/components/ui/general/AppView";
@@ -132,9 +133,26 @@ export default function SetupDetailsScreen() {
     <AppScreen>
       <View style={styles.postHeader}>
         <AppText type="subtitle">{setup.title}</AppText>
-        <AppText type="small" themeColor="textSecondary">
-          by {getUserName(setup.ownerId)}
-        </AppText>
+        <View style={styles.authorRow}>
+          <AppText type="small" themeColor="textSecondary">by </AppText>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() =>
+              router.push({
+                pathname: "/profile/[id]",
+                params: { id: setup.ownerId },
+              })
+            }
+          >
+            <AppText
+              type="smallBold"
+              themeColor="textSecondary"
+              style={styles.authorName}
+            >
+              {getUserName(setup.ownerId)}
+            </AppText>
+          </Pressable>
+        </View>
       </View>
 
       <AppView
@@ -180,6 +198,8 @@ export default function SetupDetailsScreen() {
       >
         <AppText type="small">{setup.description}</AppText>
       </AppView>
+
+      <AppDivider />
 
       <View style={styles.section}>
         <View style={styles.sectionHeading}>
@@ -258,6 +278,8 @@ export default function SetupDetailsScreen() {
         )}
       </View>
 
+      <AppDivider />
+
       <AppView
         themeColor="backgroundElement"
         style={[styles.tryCard, { borderColor: theme.border }]}
@@ -317,16 +339,19 @@ export default function SetupDetailsScreen() {
       </AppView>
 
       {isOwner === false && user !== null ? (
-        <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>
-            {hasReported ? "Update your report" : "Tried it? Share a report"}
-          </AppText>
-          <ReportForm
-            defaultDistro={setup.distro}
-            hasReported={hasReported}
-            onSubmit={handleReportSubmit}
-          />
-        </View>
+        <>
+          <AppDivider />
+          <View style={styles.section}>
+            <AppText style={styles.sectionTitle}>
+              {hasReported ? "Update your report" : "Tried it? Share a report"}
+            </AppText>
+            <ReportForm
+              defaultDistro={setup.distro}
+              hasReported={hasReported}
+              onSubmit={handleReportSubmit}
+            />
+          </View>
+        </>
       ) : null}
     </AppScreen>
   );
@@ -339,6 +364,11 @@ const styles = StyleSheet.create({
   postHeader: {
     gap: Spacing.one,
   },
+  authorRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+  },
+  authorName: { textDecorationLine: "underline" },
   detailsCard: {
     padding: detailsCardPadding,
     borderRadius: cardRadius,

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { TSetup } from "@/data/types";
 import { useTheme } from "@/hooks/useTheme";
 import { Image, Pressable, StyleSheet, View } from "react-native";
@@ -29,9 +30,29 @@ export default function SetupCard({ setup, ownerName, onOpen }: TSetupCardProps)
         {/* HEADER */}
         <View style={styles.header}>
           <AppText style={styles.title}>{setup.title}</AppText>
-          <AppText type="small" themeColor="textSecondary">
-            by {ownerName}
-          </AppText>
+          <View style={styles.author}>
+            <AppText type="small" themeColor="textSecondary">
+              by{" "}
+            </AppText>
+            <Pressable
+              accessibilityRole="link"
+              onPress={(event) => {
+                event.stopPropagation();
+                router.push({
+                  pathname: "/profile/[id]",
+                  params: { id: setup.ownerId },
+                });
+              }}
+            >
+              <AppText
+                type="smallBold"
+                themeColor="textSecondary"
+                style={styles.authorName}
+              >
+                {ownerName}
+              </AppText>
+            </Pressable>
+          </View>
         </View>
         {/* SETUP INFO */}
         <AppText type="code" themeColor="textSecondary">
@@ -85,6 +106,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center"
   },
+  author: {
+    flexDirection: "row",
+    alignItems: "baseline",
+  },
+  authorName: { textDecorationLine: "underline" },
   reportSummary: {
     flexDirection: "row",
     flexWrap: "wrap",

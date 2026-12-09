@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
@@ -9,7 +9,13 @@ import { Spacing } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/useTheme";
 
-const slides = [
+type Slide = { title: string, text: string };
+
+const slides: Slide[] = [
+  {
+    title: "Welcome to Ricedit!",
+    text: "Let's walk you through the main stuff.",
+  },
   {
     title: "Discover setups",
     text: "Browse Linux desktop setups and filter by distro, DE/WM and shell.",
@@ -46,6 +52,12 @@ export default function WalkthroughScreen() {
 
   return (
     <AppScreen centered edges={["top", "bottom"]}>
+      <Image
+        source={require("@/assets/images/ricedit-wave.png")}
+        style={styles.mascot}
+        resizeMode="contain"
+        accessibilityLabel="Ricedit penguin mascot waving"
+      />
       <AppText type="subtitle" style={styles.centerText}>
         {slide.title}
       </AppText>
@@ -96,6 +108,7 @@ export default function WalkthroughScreen() {
 }
 
 const styles = StyleSheet.create({
+  mascot: { width: 200, height: 200, alignSelf: "center" },
   centerText: { textAlign: "center" },
   dots: {
     flexDirection: "row",

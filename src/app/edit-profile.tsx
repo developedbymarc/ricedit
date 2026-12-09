@@ -54,7 +54,7 @@ export default function EditProfileScreen() {
         error={errors.bio}
       />
 
-      {formError ? <AppText themeColor="danger">{formError}</AppText> : null}
+      {formError && <AppText themeColor="danger">{formError}</AppText>}
 
       <AppButton
         content={{ text: "Save profile" }}

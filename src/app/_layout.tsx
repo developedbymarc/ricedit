@@ -35,6 +35,7 @@ function RootStack() {
       <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="setup/[id]" options={{ title: "Setup details" }} />
+      <Stack.Screen name="profile/[id]" options={{ title: "Profile" }} />
       <Stack.Screen name="setup-form" options={{ title: "Setup" }} />
       <Stack.Screen name="edit-profile" options={{ title: "Edit profile" }} />
       <Stack.Screen name="change-password" options={{ title: "Reset password" }} />

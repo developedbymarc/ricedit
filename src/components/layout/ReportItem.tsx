@@ -1,8 +1,9 @@
+import { router } from "expo-router";
 import { Radius, Spacing, ThemeColor } from "@/constants/theme";
 import { TReport, TVerdict } from "@/data/types";
 import AppView from "@/components/ui/general/AppView";
 import AppText from "@/components/ui/general/AppText";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useTheme } from "@/hooks/useTheme";
 import { timeAgo } from "@/lib/utils/date";
 
@@ -31,9 +32,23 @@ export default function ReportItem({ report }: TReportItemProps) {
       style={[styles.item, { borderColor: theme.border }]}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <AppText type="defaultBold">
-          {report.userName}
-        </AppText>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() =>
+            router.push({
+              pathname: "/profile/[id]",
+              params: { id: report.userId },
+            })
+          }
+        >
+          <AppText
+            type="defaultBold"
+            themeColor="textSecondary"
+            style={styles.authorName}
+          >
+            {report.userName}
+          </AppText>
+        </Pressable>
         <AppView
           style={[
             styles.verdictBadge,
@@ -62,6 +77,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: Spacing.two,
   },
+  authorName: { textDecorationLine: "underline" },
   verdictBadge: {
     alignSelf: "flex-start",
     paddingVertical: Spacing.half,
