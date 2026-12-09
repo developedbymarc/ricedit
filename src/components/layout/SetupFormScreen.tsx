@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
@@ -57,7 +57,9 @@ type TSetupFormScreenProps = {
   inTab?: boolean;
 };
 
-export default function SetupFormScreen({ inTab = false }: TSetupFormScreenProps) {
+export default function SetupFormScreen({
+  inTab = false,
+}: TSetupFormScreenProps) {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { user } = useAuth();
   const { setups, addSetup, updateSetup } = useSetups();
@@ -173,91 +175,83 @@ export default function SetupFormScreen({ inTab = false }: TSetupFormScreenProps
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
-      <AppScreen>
-        {!inTab && (
-          <Stack.Screen
-            options={{ title: isEditing ? "Edit setup" : "Create setup" }}
-          />
-        )}
-        <AppFormField
-          label="Title"
-          value={values.title}
-          onChangeText={(text) => changeField("title", text)}
-          placeholder="Name your setup"
-          error={errors.title}
-        />
+    <AppScreen edges={[]}>
+      <Stack.Screen
+        options={{ title: isEditing ? "Edit setup" : "Create setup" }}
+      />
+      <AppFormField
+        label="Title"
+        value={values.title}
+        onChangeText={(text) => changeField("title", text)}
+        placeholder="Name your setup"
+        error={errors.title}
+      />
 
-        <AppChipSelect
-          label="Distro"
-          options={DISTROS}
-          selected={values.distro}
-          onChange={(value) => changeField("distro", value)}
-          error={errors.distro}
-        />
-        <AppChipSelect
-          label="DE / WM"
-          options={DESKTOPS_WMS}
-          selected={values.dewm}
-          onChange={(value) => changeField("dewm", value)}
-          error={errors.dewm}
-        />
-        <AppChipSelect
-          label="Shell"
-          options={SHELLS}
-          selected={values.shell}
-          onChange={(value) => changeField("shell", value)}
-          error={errors.shell}
-        />
-        <AppChipSelect
-          label="Terminal"
-          options={TERMINALS}
-          selected={values.terminal}
-          onChange={(value) => changeField("terminal", value)}
-          error={errors.terminal}
-        />
+      <AppChipSelect
+        label="Distro"
+        options={DISTROS}
+        selected={values.distro}
+        onChange={(value) => changeField("distro", value)}
+        error={errors.distro}
+      />
+      <AppChipSelect
+        label="DE / WM"
+        options={DESKTOPS_WMS}
+        selected={values.dewm}
+        onChange={(value) => changeField("dewm", value)}
+        error={errors.dewm}
+      />
+      <AppChipSelect
+        label="Shell"
+        options={SHELLS}
+        selected={values.shell}
+        onChange={(value) => changeField("shell", value)}
+        error={errors.shell}
+      />
+      <AppChipSelect
+        label="Terminal"
+        options={TERMINALS}
+        selected={values.terminal}
+        onChange={(value) => changeField("terminal", value)}
+        error={errors.terminal}
+      />
 
-        <AppFormField
-          label="Description"
-          value={values.description}
-          onChangeText={(text) => changeField("description", text)}
-          placeholder="What makes this setup special?"
-          multiline
-          numberOfLines={4}
-          style={styles.multiline}
-          error={errors.description}
-        />
-        <AppFormField
-          label="Dotfiles repo link"
-          value={values.repoUrl}
-          onChangeText={(text) => changeField("repoUrl", text)}
-          placeholder="https://github.com/you/dotfiles"
-          keyboardType="url"
-          autoCapitalize="none"
-          autoCorrect={false}
-          error={errors.repoUrl}
-        />
+      <AppFormField
+        label="Description"
+        value={values.description}
+        onChangeText={(text) => changeField("description", text)}
+        placeholder="What makes this setup special?"
+        multiline
+        numberOfLines={4}
+        style={styles.multiline}
+        error={errors.description}
+      />
+      <AppFormField
+        label="Dotfiles repo link"
+        value={values.repoUrl}
+        onChangeText={(text) => changeField("repoUrl", text)}
+        placeholder="https://github.com/you/dotfiles"
+        keyboardType="url"
+        autoCapitalize="none"
+        autoCorrect={false}
+        error={errors.repoUrl}
+      />
 
-        <AppButton
-          content={{
-            text: isEditing ? "Save changes" : "Publish setup",
-          }}
-          onPress={handleSave}
-        />
-        <AppButton
-          variant="secondary"
-          content={{ text: "Cancel" }}
-          onPress={exitForm}
-        />
-      </AppScreen>
-    </KeyboardAvoidingView>
+      <AppButton
+        content={{
+          text: isEditing ? "Save changes" : "Publish setup",
+        }}
+        onPress={handleSave}
+      />
+      <AppButton
+        variant="secondary"
+        content={{ text: "Cancel" }}
+        onPress={exitForm}
+      />
+    </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   multiline: { minHeight: 100, textAlignVertical: "top" },
 });

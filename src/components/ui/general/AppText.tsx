@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { Text, type TextProps } from 'react-native';
 import { ThemeColor, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 

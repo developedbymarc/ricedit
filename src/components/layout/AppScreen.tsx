@@ -7,7 +7,6 @@ import {
   type ScrollViewInstance,
   StyleProp,
   StyleSheet,
-  View,
   ViewStyle,
 } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
@@ -35,6 +34,7 @@ export default function AppScreen({
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={75}
       >
         <AppView style={styles.container}>
           <ScrollView
