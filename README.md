@@ -56,3 +56,7 @@ As of now, the app doesn't operate with a backend. Data is persisted to `AsyncSt
 In this project AI was used to set a style guide, folder structure, and explain concepts.
 
 AI was not used to directly assist in writing code.
+
+## Phase 1 Submission
+
+[Tagged release](https://github.com/developedbymarc/ricedit/releases/tag/phase-1)
