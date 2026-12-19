@@ -1,0 +1,51 @@
+{
+  "name": "ricedit-backend",
+  "version": "1.0.0",
+  "description": "backend for my mobile development project named \"ricedit\"",
+  "homepage": "https://github.com/developedbymarc/ricedit#readme",
+  "bugs": {
+    "url": "https://github.com/developedbymarc/ricedit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/developedbymarc/ricedit.git"
+  },
+  "license": "AGPL-3.0-only",
+  "author": "developedbymarc",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test src/services/application_services/*.test.ts src/middleware/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "cookie": "^2.0.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.8",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  }
+}

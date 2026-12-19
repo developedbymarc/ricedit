@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String @id @default(uuid()) @db.Uuid
+  userName        String @db.VarChar(24)
+  bio             String @db.VarChar(120)
+  email           String @unique @db.VarChar(320)
+  normalizedEmail String @unique @db.VarChar(320)
+  passwordHash    String @db.VarChar(256)
+
+  refreshTokens RefreshToken[]
+  accessTokens  AccessToken[]
+  passwordResetOtps PasswordResetOtp[]
+  setups        Setup[]
+  reports       Report[]
+  queueEntries  QueueEntry[]
+}
+
+model Distro {
+  id             Int    @id @default(autoincrement())
+  name           String @db.VarChar(128)
+  normalizedName String @unique @db.VarChar(128)
+
+  setups  Setup[]
+  reports Report[]
+}
+
+model DEWM {
+  id             Int    @id @default(autoincrement())
+  name           String @db.VarChar(128)
+  normalizedName String @unique @db.VarChar(128)
+
+  setups Setup[]
+}
+
+model Shell {
+  id             Int    @id @default(autoincrement())
+  name           String @db.VarChar(128)
+  normalizedName String @unique @db.VarChar(128)
+
+  setups Setup[]
+}
+
+model Terminal {
+  id             Int    @id @default(autoincrement())
+  name           String @db.VarChar(128)
+  normalizedName String @unique @db.VarChar(128)
+
+  setups Setup[]
+}
+
+model QueueStatus {
+  id             Int    @id @default(autoincrement())
+  name           String @db.VarChar(64)
+  normalizedName String @unique @db.VarChar(64)
+
+  queueEntries QueueEntry[]
+}
+
+model Verdict {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(32)
+  normalizedName String   @unique @db.VarChar(32)
+  reports        Report[]
+}
+
+model RefreshToken {
+  id     String @id @default(uuid()) @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @db.Uuid
+
+  familyId     String
+  replacedById String?
+
+  tokenHash String @unique @db.VarChar(128)
+
+  isPersistent Boolean
+  createdAt    DateTime  @db.Timestamptz()
+  expiresAt    DateTime  @db.Timestamptz()
+  revokedAt    DateTime? @db.Timestamptz()
+
+  ipAddress String @db.VarChar(45)
+  userAgent String @db.VarChar(256)
+}
+
+model AccessToken {
+  jti       String    @id @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String    @db.Uuid
+  familyId  String    @db.Uuid
+  createdAt DateTime  @db.Timestamptz()
+  expiresAt DateTime  @db.Timestamptz()
+  revokedAt DateTime? @db.Timestamptz()
+
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetOtp {
+  id         String    @id @default(uuid()) @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String    @db.Uuid
+  tokenHash  String    @db.VarChar(64)
+  createdAt  DateTime  @db.Timestamptz()
+  expiresAt  DateTime  @db.Timestamptz()
+  attemptCount Int     @default(0)
+  consumedAt DateTime? @db.Timestamptz()
+
+  @@index([userId, expiresAt])
+}
+
+model Setup {
+  id      String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id])
+  ownerId String @db.Uuid
+
+  title             String
+  description       String
+  repoUrl           String
+  thumbnailBlobPath String
+
+  distro     Distro   @relation(fields: [distroId], references: [id])
+  distroId   Int
+  dewm       DEWM     @relation(fields: [dewmId], references: [id])
+  dewmId     Int
+  shell      Shell    @relation(fields: [shellId], references: [id])
+  shellId    Int
+  terminal   Terminal @relation(fields: [terminalId], references: [id])
+  terminalId Int
+
+  reports      Report[]
+  queueEntries QueueEntry[]
+}
+
+model Report {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  note      String
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  setup   Setup  @relation(fields: [setupId], references: [id])
+  setupId String @db.Uuid
+
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String  @db.Uuid
+  distro    Distro  @relation(fields: [distroId], references: [id])
+  distroId  Int
+  verdict   Verdict @relation(fields: [verdictId], references: [id])
+  verdictId Int
+}
+
+model QueueEntry {
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @db.Uuid
+
+  setup   Setup  @relation(fields: [setupId], references: [id])
+  setupId String @db.Uuid
+
+  queueStatus   QueueStatus @relation(fields: [queueStatusId], references: [id])
+  queueStatusId Int
+
+  @@id([userId, setupId])
+}
