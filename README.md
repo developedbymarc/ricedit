@@ -30,32 +30,49 @@ In the output, you'll find options to open the app in a
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-3. Enter any of the below listed mock credentials
-    - email: `marc@ricedit.dev`, password: `ricedit2026`
-    - email: `joe@ricedit.dev`, password: `kde12345`
-    - email: `ram@ricedit.dev`, password: `ram12345`
+3. Configure the backend and mobile API URL as described below.
 
 ## Currently implemented features
 
 - First-run walkthrough (shown once) and a Welcome screen.
 - Users can sign-up, sign-in, reset/change their passwords.
 - Users can view a feed of setups with search and filters (distro, DE/WM, shell).
-- Setup details include description, tags, and an “Open repo” button.
+- Setup details include description, tags, a selectable thumbnail, and an “Open repo” button.
 - Users can create, edit, and delete their own setups, with a delete confirmation.
 - Try Later queue: save a setup with a status (to try, tried, keeper) and change it later.
 - Compatibility reports: verdict (worked, needed tweaks, broke), your distro, and a summary under every post representing the sum of verdicts as “4 worked, 1 broke”.
 - Profile with your posts, your queue, edit profile, and logout.
 - Frontend handling for empty, no-results, loading, and error states.
 
+## Backend development
+
+The backend uses Express, Prisma, PostgreSQL, and Mailpit for local password-reset email:
+
+1. Copy `backend/.env.example` to `backend/.env`, then set `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET` to independent random secrets (for example, generate each with `openssl rand -base64 48`).
+2. Start the backend services from the repository root:
+
+   ```bash
+   podman compose --env-file .env -f backend/compose.yaml up --build
+   ```
+
+   The app container applies Prisma migrations on startup. Mailpit's inbox is available at `http://localhost:8025`.
+3. Copy `mobile/.env.example` to `mobile/.env`. Set `EXPO_PUBLIC_API_URL` to the backend URL reachable from the simulator/device (a physical device needs the development machine's LAN address, not `localhost`), then start Expo. For thumbnails, set `S3_PUBLIC_ENDPOINT` in `backend/.env` to the SeaweedFS S3 URL reachable from that device; the default `http://localhost:8333` is suitable for local web/host access.
+
+The mobile app sends HTTP-only access and refresh cookies with credentialed requests; it does not persist or send bearer tokens. For web, set `CORS_ORIGIN` to the exact Expo web origin.
+
+The API includes `GET /options`; `POST /auth/sign-up`, `sign-in`, `refresh`, `log-out`, `reset-password`, `confirm-password-reset`, and `change-password`; `GET/PATCH /profile`, `GET /profile/:userId`, and `GET /profile/queue`; plus setup CRUD, browsing filters, queue mutations, and report filtering/creation under `/setup`. Setup create/update requests may include a `thumbnail` image; lookup options are seeded by migrations and read from the database.
+
+JSON API responses use the mobile `TActionResult` shape: successes return `{ "success": true, "data": ... }`, and failures return `{ "success": false, "error": "..." }`.
+
 ## Limitations
 
-As of now, the app doesn't operate with a backend. Data is persisted to `AsyncStorage`, and due to its limited capcity, setting post thumbnails is not implemented.
+The API and core account, profile, setup, queue, report, and thumbnail flows are backed by PostgreSQL and S3-compatible object storage.
 
 ## AI / LLM usage disclosure
 
 In this project AI was used to set a style guide, folder structure, and explain concepts.
 
-AI was not used to directly assist in writing code.
+AI was used to assist with the backend API and mobile integration implementation.
 
 ## Phase 1 Submission
 

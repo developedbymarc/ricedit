@@ -1,34 +1,32 @@
-import { TActionResult, TUser } from "@/data/types";
-import * as storage from "../utils/storage";
+import type { TActionResult, TUser } from "@/data/types";
 import {
   changePasswordSchema,
-  FieldErrors,
   forgotPasswordSchema,
   getFieldErrors,
   signUpSchema,
 } from "@/data/schemas";
+import { ApiError, apiRequest } from "@/lib/api/client";
+import { toActionResult } from "@/lib/api/actionResult";
 
-/**
- * @param email
- * @param password
- * @returns
- */
+type UserResponse = { user: TUser };
+
+export async function getCurrentUser(): Promise<TUser> {
+  const response = await apiRequest<UserResponse>("/profile");
+  return response.user;
+}
+
 export const signIn = async (
   email: string,
   password: string,
 ): Promise<TActionResult<string, "Email or password incorrect">> => {
-  const { users } = await storage.loadAppData();
-
-  const normalizedEmail = email.trim().toLowerCase();
-  const found = users.find(
-    (user) =>
-      user.email.toLowerCase() === normalizedEmail &&
-      user.password === password,
+  const result = await toActionResult(
+    apiRequest<UserResponse>("/auth/sign-in", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+    () => "Email or password incorrect" as const,
   );
-  if (found === undefined)
-    return { success: false, error: "Email or password incorrect" };
-
-  return { success: true, data: found.id };
+  return result.success ? { success: true, data: result.data.user.id } : result;
 };
 
 export const signUp = async (
@@ -37,119 +35,115 @@ export const signUp = async (
   password: string,
   confirmPassword: string,
 ): Promise<TActionResult<"Signed up successfully", "Bad Request">> => {
-  const { users } = await storage.loadAppData();
-
   const parsed = signUpSchema.safeParse({
     userName,
     email,
     password,
     confirmPassword,
   });
+  if (!parsed.success) return { success: false, error: "Bad Request" };
 
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: "Bad Request",
-    };
-  }
-
-  const user: TUser = {
-    id: storage.uuid(),
-    userName: parsed.data.userName,
-    email: parsed.data.email,
-    password: parsed.data.password,
-    bio: "",
-  };
-
-  users.push(user);
-  await storage.saveData<"users">("users", users);
-
-  return { success: true, data: "Signed up successfully" };
+  const result = await toActionResult(
+    apiRequest<UserResponse>("/auth/sign-up", {
+      method: "POST",
+      body: JSON.stringify(parsed.data),
+    }),
+    () => "Bad Request" as const,
+  );
+  return result.success
+    ? { success: true, data: "Signed up successfully" }
+    : result;
 };
 
 export const logout = async (): Promise<
   TActionResult<"Logged out successfully", "Not logged in">
 > => {
-  const { currentUserId } = await storage.loadAppData();
-  if (currentUserId === null) return { success: false, error: "Not logged in" };
-
-  await storage.saveData<"currentUserId">("currentUserId", null);
-  return { success: true, data: "Logged out successfully" };
+  const result = await toActionResult(
+    apiRequest<void>("/auth/log-out", { method: "POST" }),
+    () => "Not logged in" as const,
+  );
+  return result.success
+    ? { success: true, data: "Logged out successfully" }
+    : result;
 };
 
 export const resetPassword = async (
-  email: string,
   currentPassword: string,
   newPassword: string,
-  confirmNewPassword: string,
-): Promise<TActionResult<"Password reset successfully", string | FieldErrors>> => {
-  const { users } = await storage.loadAppData();
-
-  const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-  if (!user) {
-    return {
-      success: false,
-      error: "Email or password incorrect",
-    };
-  }
-
-  if (user.password !== currentPassword) {
-    return {
-      success: false,
-      error: "Email or password incorrect",
-    };
-  }
-
+  confirmPassword: string,
+): Promise<
+  TActionResult<
+    "Password reset successfully",
+    string | Record<string, string | undefined>
+  >
+> => {
   const parsed = changePasswordSchema.safeParse({
-    currentPassword: currentPassword,
+    currentPassword,
     newPassword,
-    confirmPassword: confirmNewPassword,
+    confirmPassword,
   });
-
   if (!parsed.success) {
-    const errors: FieldErrors = getFieldErrors(parsed.error);
-    return {
-      success: false,
-      error: errors,
-    };
+    return { success: false, error: getFieldErrors(parsed.error) };
   }
+  const result = await toActionResult(
+    apiRequest<void>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(parsed.data),
+    }),
+    (error) =>
+      error.status === 401
+        ? "You must be logged in to change your password"
+        : error.message,
+  );
+  return result.success
+    ? { success: true, data: "Password reset successfully" }
+    : result;
+};
 
-  user.password = newPassword;
-  await storage.saveData<"users">("users", users);
-
-  return { success: true, data: "Password reset successfully" };
+export const requestForgottenPassword = async (
+  email: string,
+): Promise<TActionResult<"Reset code sent", string>> => {
+  const result = await toActionResult(
+    apiRequest<{ message: string }>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+    (error) => error.message,
+  );
+  return result.success ? { success: true, data: "Reset code sent" } : result;
 };
 
 export const resetForgottenPassword = async (
   email: string,
+  otp: string,
   newPassword: string,
-  confirmNewPassword: string,
-): Promise<TActionResult<"Password reset successfully", FieldErrors>> => {
-  const { users } = await storage.loadAppData();
-
-  const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-  if (!user) {
-    return {
-      success: false,
-      error: { email: "Email not found" },
-    };
-  }
-
+  confirmPassword: string,
+): Promise<
+  TActionResult<
+    "Password reset successfully",
+    string | Record<string, string | undefined>
+  >
+> => {
   const parsed = forgotPasswordSchema.safeParse({
     newPassword,
-    confirmPassword: confirmNewPassword,
+    confirmPassword,
   });
-
   if (!parsed.success) {
-    const errors: FieldErrors = getFieldErrors(parsed.error);
-    return {
-      success: false,
-      error: errors,
-    };
+    return { success: false, error: getFieldErrors(parsed.error) };
   }
-
-  user.password = newPassword;
-  await storage.saveData<"users">("users", users);
-
-  return { success: true, data: "Password reset successfully" };
+  const result = await toActionResult(
+    apiRequest<void>("/auth/confirm-password-reset", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        otp,
+        newPassword: parsed.data.newPassword,
+        confirmPassword: parsed.data.confirmPassword,
+      }),
+    }),
+    (error: ApiError) => error.message,
+  );
+  return result.success
+    ? { success: true, data: "Password reset successfully" }
+    : result;
 };

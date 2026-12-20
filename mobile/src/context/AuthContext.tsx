@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import type { FieldErrors } from "@/data/schemas";
-import type { TActionResult, TUser } from "@/data/types";
+import type { TUser } from "@/data/types";
 import * as authApi from "@/lib/api/auth";
 import * as profileApi from "@/lib/api/profile";
 import * as storage from "@/lib/utils/storage";
@@ -31,7 +31,6 @@ export type TAuthContext = {
     callbacks?: TActionCallbacks<"Logged out successfully", "Not logged in">,
   ) => void;
   resetPassword: (
-    email: string,
     currentPassword: string,
     newPassword: string,
     confirmNewPassword: string,
@@ -42,12 +41,17 @@ export type TAuthContext = {
   ) => void;
   resetForgottenPassword: (
     email: string,
+    otp: string,
     newPassword: string,
     confirmNewPassword: string,
     callbacks?: TActionCallbacks<
       "Password reset successfully",
-      FieldErrors
+      FieldErrors | string
     >,
+  ) => void;
+  requestForgottenPassword: (
+    email: string,
+    callbacks?: TActionCallbacks<"Reset code sent", string>,
   ) => void;
   updateProfile: (
     userName?: string,
@@ -79,9 +83,9 @@ export function AuthProvider({ children }: TAuthProviderProps) {
   const markWalkthroughSeen: TAuthContext["markWalkthroughSeen"] = (
     callbacks,
   ) => {
-    const operation: Promise<TActionResult<void, never>> = storage
-      .saveData<"hasSeenWalkthrough">("hasSeenWalkthrough", true)
-      .then(() => ({ success: true, data: undefined }));
+    const operation = storage
+      .saveHasSeenWalkthrough(true)
+      .then(() => ({ success: true as const, data: undefined }));
     runMutation(
       operation,
       callbacks,
@@ -94,8 +98,6 @@ export function AuthProvider({ children }: TAuthProviderProps) {
       authApi.signIn(email, password),
       callbacks,
       "Could not sign in.",
-      undefined,
-      (userId) => storage.saveData<"currentUserId">("currentUserId", userId),
     );
 
   const value: TAuthContext = {
@@ -118,7 +120,6 @@ export function AuthProvider({ children }: TAuthProviderProps) {
         "Could not log out.",
       ),
     resetPassword: (
-      email,
       currentPassword,
       newPassword,
       confirmNewPassword,
@@ -126,7 +127,6 @@ export function AuthProvider({ children }: TAuthProviderProps) {
     ) =>
       runMutation(
         authApi.resetPassword(
-          email,
           currentPassword,
           newPassword,
           confirmNewPassword,
@@ -136,6 +136,7 @@ export function AuthProvider({ children }: TAuthProviderProps) {
       ),
     resetForgottenPassword: (
       email,
+      otp,
       newPassword,
       confirmNewPassword,
       callbacks,
@@ -143,11 +144,18 @@ export function AuthProvider({ children }: TAuthProviderProps) {
       runMutation(
         authApi.resetForgottenPassword(
           email,
+          otp,
           newPassword,
           confirmNewPassword,
         ),
         callbacks,
         "Could not reset your password.",
+      ),
+    requestForgottenPassword: (email, callbacks) =>
+      runMutation(
+        authApi.requestForgottenPassword(email),
+        callbacks,
+        "Could not send a password reset code.",
       ),
     updateProfile: (userName, bio, callbacks) =>
       runMutation(

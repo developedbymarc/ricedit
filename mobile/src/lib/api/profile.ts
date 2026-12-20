@@ -1,34 +1,53 @@
-import { TActionResult, TUser } from "@/data/types";
-import * as storage from "@/lib/utils/storage";
+import type { TActionResult, TQueueEntry, TSetup, TUser } from "@/data/types";
+import { apiRequest } from "@/lib/api/client";
+import { toActionResult } from "@/lib/api/actionResult";
 
-export const updateProfile = async (userName?: string, bio?: string): Promise<TActionResult<TUser, "You must be logged in to update your profile" | "User not found">> => {
-  const { users, currentUserId } = await storage.loadAppData();
-  if (currentUserId === null) {
-    return { success: false, error: "You must be logged in to update your profile" };
-  }
+type UserResponse = { user: TUser };
 
-  const user = users.find(u => u.id === currentUserId);
-  if (!user) {
-    return { success: false, error: "User not found" };
-  }
-
-  if (userName !== undefined) {
-    user.userName = userName;
-  }
-  if (bio !== undefined) {
-    user.bio = bio;
-  }
-
-  await storage.saveData<"users">("users", users);
-  return { success: true, data: user };
+export async function getMyProfile(): Promise<TUser> {
+  const response = await apiRequest<UserResponse>("/profile");
+  return response.user;
 }
 
-export const getUserName = async (userId: string): Promise<TActionResult<string, "User not found">> => {
-  const { users } = await storage.loadAppData();
-  const user = users.find(u => u.id === userId);
-  if (!user) {
-    return { success: false, error: "User not found" };
-  }
+export async function getProfile(userId: string): Promise<TUser> {
+  const response = await apiRequest<UserResponse>(
+    `/profile/${encodeURIComponent(userId)}`,
+  );
+  return response.user;
+}
 
-  return { success: true, data: user.userName };
+export async function getMyQueue(): Promise<
+  { setup: TSetup; status: TQueueEntry["status"] }[]
+> {
+  const response = await apiRequest<{
+    queue: { setup: TSetup; status: TQueueEntry["status"] }[];
+  }>("/profile/queue");
+  return response.queue;
+}
+
+export const updateProfile = async (
+  userName?: string,
+  bio?: string,
+): Promise<
+  TActionResult<
+    TUser,
+    "You must be logged in to update your profile" | "User not found"
+  >
+> => {
+  const result = await toActionResult(
+    apiRequest<UserResponse>("/profile", {
+      method: "PATCH",
+      body: JSON.stringify({
+        ...(userName !== undefined ? { userName } : {}),
+        ...(bio !== undefined ? { bio } : {}),
+      }),
+    }),
+    (error) =>
+      error.status === 401
+        ? "You must be logged in to update your profile"
+        : "User not found",
+  );
+  return result.success
+    ? { success: true, data: result.data.user }
+    : result;
 }

@@ -15,6 +15,8 @@ const getVerdictColor = (verdict: TVerdict): ThemeColor => {
       return "warning";
     case "broke":
       return "danger";
+    default:
+      return "textSecondary";
   }
 };
 

@@ -1,23 +1,18 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
 import AppFormField from "@/components/ui/form/AppFormField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
+import AppText from "@/components/ui/general/AppText";
 import { useAuth } from "@/context/AuthContext";
 import { useSetups } from "@/context/SetupsContext";
-import { DESKTOPS_WMS, DISTROS, SHELLS, TERMINALS } from "@/data/options";
 import { getFieldErrors, setupSchema, type FieldErrors } from "@/data/schemas";
-import type {
-  TDistro,
-  TDesktopWM,
-  TSetup,
-  TShell,
-  TTerminal,
-} from "@/data/types";
+import type { TSetup } from "@/data/types";
 import { goBack } from "@/lib/utils/navigation";
 
 type TSetupFormState = {
@@ -62,7 +57,7 @@ export default function SetupFormScreen({
 }: TSetupFormScreenProps) {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { user } = useAuth();
-  const { setups, addSetup, updateSetup } = useSetups();
+  const { setups, options, addSetup, updateSetup } = useSetups();
 
   const isEditing = id !== undefined;
   const existingSetup = isEditing
@@ -73,10 +68,47 @@ export default function SetupFormScreen({
     getInitialValues(existingSetup),
   );
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [selectedThumbnail, setSelectedThumbnail] =
+    useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [removeThumbnail, setRemoveThumbnail] = useState(false);
+  const [thumbnailError, setThumbnailError] = useState<string>();
 
   function changeField(name: keyof TSetupFormState, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
   }
+
+  async function chooseThumbnail() {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setThumbnailError("Allow photo library access to choose a thumbnail.");
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.85,
+      });
+      if (!result.canceled) {
+        setSelectedThumbnail(result.assets[0] ?? null);
+        setRemoveThumbnail(false);
+        setThumbnailError(undefined);
+      }
+    } catch (error) {
+      setThumbnailError(
+        error instanceof Error
+          ? error.message
+          : "Could not open the photo library.",
+      );
+    }
+  }
+
+  const thumbnailUri =
+    selectedThumbnail?.uri ??
+    (removeThumbnail ? undefined : existingSetup?.thumbnailUrl);
 
   if (isEditing && existingSetup === undefined) {
     return (
@@ -153,22 +185,24 @@ export default function SetupFormScreen({
         result.data.title,
         result.data.description,
         result.data.repoUrl,
-        result.data.distro as TDistro,
-        result.data.dewm as TDesktopWM,
-        result.data.shell as TShell,
-        result.data.terminal as TTerminal,
+        result.data.distro,
+        result.data.dewm,
+        result.data.shell,
+        result.data.terminal,
         { onSuccess: exitForm },
+        selectedThumbnail ?? (removeThumbnail ? null : undefined),
       );
     } else {
       addSetup(
         result.data.title,
         result.data.description,
         result.data.repoUrl,
-        result.data.distro as TDistro,
-        result.data.dewm as TDesktopWM,
-        result.data.shell as TShell,
-        result.data.terminal as TTerminal,
+        result.data.distro,
+        result.data.dewm,
+        result.data.shell,
+        result.data.terminal,
         { onSuccess: exitForm },
+        selectedThumbnail ?? undefined,
       );
       return;
     }
@@ -179,6 +213,47 @@ export default function SetupFormScreen({
       <Stack.Screen
         options={{ title: isEditing ? "Edit setup" : "Create setup" }}
       />
+      {thumbnailUri ? (
+        <Image
+          source={{ uri: thumbnailUri }}
+          style={styles.thumbnailPreview}
+          resizeMode="cover"
+          accessibilityLabel="Selected setup thumbnail"
+        />
+      ) : (
+        <View style={styles.thumbnailPlaceholder}>
+          <AppText type="small" themeColor="textSecondary">
+            No thumbnail selected
+          </AppText>
+        </View>
+      )}
+      <View style={styles.thumbnailActions}>
+        <AppButton
+          variant="secondary"
+          content={{
+            text: thumbnailUri ? "Change thumbnail" : "Choose thumbnail",
+            icon: "image-outline",
+          }}
+          onPress={() => void chooseThumbnail()}
+        />
+        {thumbnailUri ? (
+          <AppButton
+            variant="secondary"
+            content={{ text: "Remove thumbnail" }}
+            onPress={() => {
+              setSelectedThumbnail(null);
+              setRemoveThumbnail(existingSetup?.thumbnailUrl !== undefined);
+              setThumbnailError(undefined);
+            }}
+          />
+        ) : null}
+      </View>
+      {thumbnailError ? (
+        <AppText type="small" themeColor="danger">
+          {thumbnailError}
+        </AppText>
+      ) : null}
+
       <AppFormField
         label="Title"
         value={values.title}
@@ -187,34 +262,42 @@ export default function SetupFormScreen({
         error={errors.title}
       />
 
-      <AppChipSelect
-        label="Distro"
-        options={DISTROS}
-        selected={values.distro}
-        onChange={(value) => changeField("distro", value)}
-        error={errors.distro}
-      />
-      <AppChipSelect
-        label="DE / WM"
-        options={DESKTOPS_WMS}
-        selected={values.dewm}
-        onChange={(value) => changeField("dewm", value)}
-        error={errors.dewm}
-      />
-      <AppChipSelect
-        label="Shell"
-        options={SHELLS}
-        selected={values.shell}
-        onChange={(value) => changeField("shell", value)}
-        error={errors.shell}
-      />
-      <AppChipSelect
-        label="Terminal"
-        options={TERMINALS}
-        selected={values.terminal}
-        onChange={(value) => changeField("terminal", value)}
-        error={errors.terminal}
-      />
+      <View style={styles.optionRow}>
+        <AppChipSelect
+          compact
+          label="Distro"
+          options={options.distros}
+          selected={values.distro}
+          onChange={(value) => changeField("distro", value)}
+          error={errors.distro}
+        />
+        <AppChipSelect
+          compact
+          label="DE / WM"
+          options={options.dewms}
+          selected={values.dewm}
+          onChange={(value) => changeField("dewm", value)}
+          error={errors.dewm}
+        />
+      </View>
+      <View style={styles.optionRow}>
+        <AppChipSelect
+          compact
+          label="Shell"
+          options={options.shells}
+          selected={values.shell}
+          onChange={(value) => changeField("shell", value)}
+          error={errors.shell}
+        />
+        <AppChipSelect
+          compact
+          label="Terminal"
+          options={options.terminals}
+          selected={values.terminal}
+          onChange={(value) => changeField("terminal", value)}
+          error={errors.terminal}
+        />
+      </View>
 
       <AppFormField
         label="Description"
@@ -253,5 +336,27 @@ export default function SetupFormScreen({
 }
 
 const styles = StyleSheet.create({
+  thumbnailPreview: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    borderRadius: 12,
+  },
+  thumbnailPlaceholder: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  thumbnailActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  optionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: 8,
+  },
   multiline: { minHeight: 100, textAlignVertical: "top" },
 });

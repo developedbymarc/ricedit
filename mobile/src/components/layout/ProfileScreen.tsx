@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
 import AppChipSelect from "@/components/ui/form/AppChipSelect";
@@ -15,14 +15,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useAppData } from "@/context/AppDataContext";
 import { useQueue } from "@/context/QueueContext";
 import { useSetups } from "@/context/SetupsContext";
-import { QUEUE_STATUSES } from "@/data/options";
-import type { TQueueStatus, TSetup } from "@/data/types";
+import type { TSetup } from "@/data/types";
 
 const SECTIONS = ["My setups", "Try Later"] as const;
 type TSection = (typeof SECTIONS)[number];
-const QUEUE_STATUS_FILTERS = ["Any", ...QUEUE_STATUSES] as const;
-type TQueueStatusFilter = "Any" | TQueueStatus;
-
 type TProfileScreenProps = {
   userId?: string;
 };
@@ -32,10 +28,9 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
   const { data } = useAppData();
   const { setups } = useSetups();
   const { queuedSetups } = useQueue();
-  const { resetDemoData, saveError, dismissSaveError } = useAppStatus();
+  const { saveError, dismissSaveError } = useAppStatus();
   const [section, setSection] = useState<TSection>("My setups");
-  const [queueStatusFilter, setQueueStatusFilter] =
-    useState<TQueueStatusFilter>("Any");
+  const [queueStatusFilter, setQueueStatusFilter] = useState("Any");
 
   const profileUser = userId
     ? data.users.find((item) => item.id === userId) ?? null
@@ -63,7 +58,7 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
   const profileSetups = setups.filter(
     (item) => item.ownerId === profileUser.id,
   );
-  const queuedSetupGroups = QUEUE_STATUSES.map((status) => ({
+  const queuedSetupGroups = data.options.queueStatuses.map((status) => ({
     status,
     setups: queuedSetups.filter(
       (item) =>
@@ -78,21 +73,6 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
 
   const handleLogout = () => {
     logout({ onSuccess: () => router.replace("/") });
-  };
-
-  const handleReset = () => {
-    resetDemoData({ onSuccess: () => router.replace("/") });
-  };
-
-  const confirmReset = () => {
-    Alert.alert(
-      "Reset demo data?",
-      "This restores the mock data, signs you out and shows the walkthrough again.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Reset", style: "destructive", onPress: handleReset },
-      ],
-    );
   };
 
   return (
@@ -172,7 +152,7 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
           <>
             <AppChipSelect
               label="Filter by status"
-              options={QUEUE_STATUS_FILTERS}
+              options={["Any", ...data.options.queueStatuses]}
               selected={queueStatusFilter}
               onChange={setQueueStatusFilter}
             />
@@ -234,13 +214,6 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
           ))
         : null}
 
-      {isOwnProfile ? (
-        <AppButton
-          variant="secondary"
-          content={{ text: "Reset demo data (testing)" }}
-          onPress={confirmReset}
-        />
-      ) : null}
     </AppScreen>
   );
 }

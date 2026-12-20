@@ -1,27 +1,64 @@
 import {
-  DESKTOPS_WMS,
-  DISTROS,
-  SHELLS,
-  TERMINALS,
-  VERDICTS,
-} from "@/data/options";
-import {
+  TActionResult,
   TDesktopWM,
+  TDewmFilter,
   TDistro,
+  TDistroFilter,
+  TQueueStatus,
+  TOptionSets,
+  TReport,
   TSetup,
   TShell,
-  TTerminal,
-  TActionResult,
-  TVerdict,
-  TReport,
-  TQueueEntry,
-  TQueueStatus,
-  TDewmFilter,
-  TDistroFilter,
   TShellFilter,
+  TTerminal,
   TTerminalFilter,
-} from "@/data/types";
-import * as storage from "@/lib/utils/storage";
+  TVerdict,
+} from "../../data/types";
+import { apiRequest } from "../api/client";
+import { toActionResult } from "../api/actionResult";
+
+type SetupInput = {
+  title: string;
+  description: string;
+  repoUrl: string;
+  distro: TDistro;
+  dewm: TDesktopWM;
+  shell: TShell;
+  terminal: TTerminal;
+};
+
+export type TSetupImage = {
+  uri: string;
+  mimeType?: string | null;
+  fileName?: string | null;
+};
+
+async function toSetupFormData(
+  fields: Record<string, string>,
+  image: TSetupImage | null,
+): Promise<FormData> {
+  const formData = new FormData();
+  for (const [name, value] of Object.entries(fields)) {
+    formData.append(name, value);
+  }
+  if (image === null) {
+    formData.append("removeThumbnail", "true");
+    return formData;
+  }
+
+  const response = await fetch(image.uri);
+  if (!response.ok) {
+    throw new Error("Could not read the selected thumbnail");
+  }
+  const blob = await response.blob();
+  if (blob.size === 0) {
+    throw new Error("The selected thumbnail is empty");
+  }
+  const type = image.mimeType || blob.type || "image/jpeg";
+  const extension = type.split("/")[1] || "jpg";
+  formData.append("thumbnail", blob, image.fileName || `thumbnail.${extension}`);
+  return formData;
+}
 
 export const filterSetups = (
   setups: TSetup[],
@@ -32,8 +69,7 @@ export const filterSetups = (
   terminal: TTerminalFilter,
 ): TSetup[] => {
   const query = searchText.trim().toLowerCase();
-
-  const filtered = setups.filter((setup) => {
+  return setups.filter((setup) => {
     if (distro !== "Any" && setup.distro !== distro) return false;
     if (dewm !== "Any" && setup.dewm !== dewm) return false;
     if (shell !== "Any" && setup.shell !== shell) return false;
@@ -49,61 +85,60 @@ export const filterSetups = (
     ]
       .join(" ")
       .toLowerCase();
-
     return query.length === 0 || searchableText.includes(query);
   });
-
-  return filtered;
 };
 
-export const summarizeReports = (reports: TReport[]): string => {
-  const summary: Record<TVerdict, number> = {
-    worked: 0,
-    "needed tweaks": 0,
-    broke: 0,
-  };
+export async function getSetups(): Promise<TSetup[]> {
+  const response = await apiRequest<{ setups: TSetup[] }>("/setup");
+  return response.setups;
+}
 
-  for (const verdict of VERDICTS) {
-    summary[verdict] = reports.filter(
-      (report) => report.verdict === verdict,
-    ).length;
-  }
+export async function getOptions(): Promise<TOptionSets> {
+  const response = await apiRequest<{ options: TOptionSets }>("/options");
+  return response.options;
+}
 
-  return `Worked: ${summary.worked} | Needed tweaks: ${summary["needed tweaks"]} | Broke: ${summary.broke}`;
-};
+export async function getReportsForSetup(setupId: string): Promise<TReport[]> {
+  const response = await apiRequest<{ reports: TReport[] }>(
+    `/setup/${encodeURIComponent(setupId)}/report`,
+  );
+  return response.reports;
+}
+
+export async function getSetupById(setupId: string): Promise<TSetup> {
+  const response = await apiRequest<{ setup: TSetup }>(
+    `/setup/${encodeURIComponent(setupId)}`,
+  );
+  return response.setup;
+}
 
 export const addSetup = async (
   title: string,
   description: string,
   repoUrl: string,
-  distro: TDistro = "Other",
-  dewm: TDesktopWM = "Other",
-  shell: TShell = "Other",
-  terminal: TTerminal = "Other",
+  distro: TDistro,
+  dewm: TDesktopWM,
+  shell: TShell,
+  terminal: TTerminal,
+  thumbnail?: TSetupImage,
 ): Promise<
   TActionResult<"Setup added successfully", "Failed to add setup">
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to add setup" };
-  }
-
-  const newSetup: TSetup = {
-    id: storage.uuid(),
-    ownerId: appData.currentUserId,
-    title,
-    description,
-    repoUrl,
-    distro,
-    dewm,
-    shell,
-    terminal,
-  };
-
-  appData.setups.push(newSetup);
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Setup added successfully" };
+  const body: SetupInput = { title, description, repoUrl, distro, dewm, shell, terminal };
+  const requestBody = thumbnail
+    ? await toSetupFormData(body, thumbnail)
+    : JSON.stringify(body);
+  const result = await toActionResult(
+    apiRequest<{ setup: TSetup }>("/setup", {
+      method: "POST",
+      body: requestBody,
+    }),
+    () => "Failed to add setup" as const,
+  );
+  return result.success
+    ? { success: true, data: "Setup added successfully" }
+    : result;
 };
 
 export const updateSetup = async (
@@ -115,34 +150,33 @@ export const updateSetup = async (
   dewm?: TDesktopWM,
   shell?: TShell,
   terminal?: TTerminal,
+  thumbnail?: TSetupImage | null,
 ): Promise<
   TActionResult<"Setup updated successfully", "Failed to update setup">
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to update setup" };
-  }
-
-  const setup = appData.setups.find((s) => s.id === setupId);
-  if (!setup) {
-    return { success: false, error: "Failed to update setup" };
-  }
-
-  if (setup.ownerId !== appData.currentUserId) {
-    return { success: false, error: "Failed to update setup" };
-  }
-
-  if (title !== undefined) setup.title = title;
-  if (description !== undefined) setup.description = description;
-  if (repoUrl !== undefined) setup.repoUrl = repoUrl;
-  if (distro !== undefined) setup.distro = distro;
-  if (dewm !== undefined) setup.dewm = dewm;
-  if (shell !== undefined) setup.shell = shell;
-  if (terminal !== undefined) setup.terminal = terminal;
-
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Setup updated successfully" };
+  const body = {
+    ...(title !== undefined ? { title } : {}),
+    ...(description !== undefined ? { description } : {}),
+    ...(repoUrl !== undefined ? { repoUrl } : {}),
+    ...(distro !== undefined ? { distro } : {}),
+    ...(dewm !== undefined ? { dewm } : {}),
+    ...(shell !== undefined ? { shell } : {}),
+    ...(terminal !== undefined ? { terminal } : {}),
+  };
+  const requestBody =
+    thumbnail === undefined
+      ? JSON.stringify(body)
+      : await toSetupFormData(body, thumbnail);
+  const result = await toActionResult(
+    apiRequest<{ setup: TSetup }>(`/setup/${encodeURIComponent(setupId)}`, {
+      method: "PATCH",
+      body: requestBody,
+    }),
+    () => "Failed to update setup" as const,
+  );
+  return result.success
+    ? { success: true, data: "Setup updated successfully" }
+    : result;
 };
 
 export const deleteSetup = async (
@@ -150,49 +184,15 @@ export const deleteSetup = async (
 ): Promise<
   TActionResult<"Setup deleted successfully", "Failed to delete setup">
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to delete setup" };
-  }
-
-  const setup = appData.setups.find((s) => s.id === setupId);
-  if (!setup) {
-    return { success: false, error: "Failed to delete setup" };
-  }
-
-  if (setup.ownerId !== appData.currentUserId) {
-    return { success: false, error: "Failed to delete setup" };
-  }
-
-  appData.setups = appData.setups.filter((s) => s.id !== setupId);
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Setup deleted successfully" };
-};
-
-export const getQueueEntry = async (
-  setupId: string,
-): Promise<TActionResult<TReport | null, "Failed to fetch queue entry">> => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to fetch queue entry" };
-  }
-
-  const queueEntry = appData.queue.find(
-    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  const result = await toActionResult(
+    apiRequest<void>(`/setup/${encodeURIComponent(setupId)}`, {
+      method: "DELETE",
+    }),
+    () => "Failed to delete setup" as const,
   );
-  if (!queueEntry) {
-    return { success: true, data: null };
-  }
-
-  const report = appData.reports.find(
-    (r) => r.setupId === setupId && r.userId === appData.currentUserId,
-  );
-  if (!report) {
-    return { success: true, data: null };
-  }
-
-  return { success: true, data: report };
+  return result.success
+    ? { success: true, data: "Setup deleted successfully" }
+    : result;
 };
 
 export const saveToQueue = async (
@@ -201,28 +201,16 @@ export const saveToQueue = async (
 ): Promise<
   TActionResult<"Queue entry saved successfully", "Failed to save queue entry">
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to save queue entry" };
-  }
-
-  const existingEntry = appData.queue.find(
-    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  const result = await toActionResult(
+    apiRequest<void>(`/setup/${encodeURIComponent(setupId)}/queue`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    }),
+    () => "Failed to save queue entry" as const,
   );
-  if (!existingEntry) {
-    const newEntry: TQueueEntry = {
-      userId: appData.currentUserId,
-      setupId,
-      status,
-    };
-    appData.queue.push(newEntry);
-  } else {
-    existingEntry.status = status;
-  }
-
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Queue entry saved successfully" };
+  return result.success
+    ? { success: true, data: "Queue entry saved successfully" }
+    : result;
 };
 
 export const changeQueueStatus = async (
@@ -234,22 +222,16 @@ export const changeQueueStatus = async (
     "Failed to change queue status"
   >
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to change queue status" };
-  }
-
-  const existingEntry = appData.queue.find(
-    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  const result = await toActionResult(
+    apiRequest<void>(`/setup/${encodeURIComponent(setupId)}/queue`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    }),
+    () => "Failed to change queue status" as const,
   );
-  if (!existingEntry) {
-    return { success: false, error: "Failed to change queue status" };
-  }
-
-  existingEntry.status = status;
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Queue status changed successfully" };
+  return result.success
+    ? { success: true, data: "Queue status changed successfully" }
+    : result;
 };
 
 export const removeFromQueue = async (
@@ -260,32 +242,15 @@ export const removeFromQueue = async (
     "Failed to remove from queue"
   >
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to remove from queue" };
-  }
-
-  const existingEntryIndex = appData.queue.findIndex(
-    (q) => q.setupId === setupId && q.userId === appData.currentUserId,
+  const result = await toActionResult(
+    apiRequest<void>(`/setup/${encodeURIComponent(setupId)}/queue`, {
+      method: "DELETE",
+    }),
+    () => "Failed to remove from queue" as const,
   );
-  if (existingEntryIndex === -1) {
-    return { success: false, error: "Failed to remove from queue" };
-  }
-
-  appData.queue.splice(existingEntryIndex, 1);
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Removed from queue successfully" };
-};
-
-export const getReportsForSetup = async (
-  setupId: string,
-): Promise<TActionResult<TReport[], "Failed to fetch reports">> => {
-  const { reports } = await storage.loadAppData();
-  const setupReports = reports
-    .filter((r) => r.setupId === setupId)
-    .sort((a, b) => b.createdAt - a.createdAt);
-  return { success: true, data: setupReports };
+  return result.success
+    ? { success: true, data: "Removed from queue successfully" }
+    : result;
 };
 
 export const addReport = async (
@@ -296,32 +261,17 @@ export const addReport = async (
 ): Promise<
   TActionResult<"Report added successfully", "Failed to add report">
 > => {
-  const appData = await storage.loadAppData();
-  if (appData.currentUserId === null) {
-    return { success: false, error: "Failed to add report" };
-  }
-
-  const user = appData.users.find((u) => u.id === appData.currentUserId);
-  if (!user) {
-    return { success: false, error: "Failed to add report" };
-  }
-
-  const newReport: TReport = {
-    id: storage.uuid(),
-    setupId,
-    userId: appData.currentUserId,
-    userName: user.userName,
-    distro,
-    verdict,
-    note,
-    createdAt: Math.max(
-      Date.now(),
-      ...appData.reports.map((report) => report.createdAt + 1),
+  const result = await toActionResult(
+    apiRequest<{ report: TReport }>(
+      `/setup/${encodeURIComponent(setupId)}/report`,
+      {
+        method: "POST",
+        body: JSON.stringify({ distro, verdict, note }),
+      },
     ),
-  };
-
-  appData.reports.push(newReport);
-  await storage.saveAppData(appData);
-
-  return { success: true, data: "Report added successfully" };
+    () => "Failed to add report" as const,
+  );
+  return result.success
+    ? { success: true, data: "Report added successfully" }
+    : result;
 };

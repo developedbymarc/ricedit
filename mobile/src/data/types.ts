@@ -1,39 +1,29 @@
-import {
-  DESKTOPS_WMS,
-  DEWM_FILTERS,
-  DISTRO_FILTERS,
-  DISTROS,
-  QUEUE_STATUSES,
-  SHELL_FILTERS,
-  SHELLS,
-  TERMINAL_FILTERS,
-  TERMINALS,
-  VERDICTS,
-} from "@/data/options";
+export type TDistro = string;
+export type TDesktopWM = string;
+export type TShell = string;
+export type TTerminal = string;
 
-// use the array as the source of truth
-// better than an enum btw, in some cases.
-export type TDistro = (typeof DISTROS)[number];
-export type TDesktopWM = (typeof DESKTOPS_WMS)[number];
-export type TShell = (typeof SHELLS)[number];
-export type TTerminal = (typeof TERMINALS)[number];
+export type TDistroFilter = string;
+export type TDewmFilter = string;
+export type TShellFilter = string;
+export type TTerminalFilter = string;
 
-export type TDistroFilter = (typeof DISTRO_FILTERS)[number];
-export type TDewmFilter = (typeof DEWM_FILTERS)[number];
-export type TShellFilter = (typeof SHELL_FILTERS)[number];
-export type TTerminalFilter = (typeof TERMINAL_FILTERS)[number];
+export type TQueueStatus = string;
+export type TVerdict = string;
 
-export type TQueueStatus = (typeof QUEUE_STATUSES)[number];
-export type TVerdict = (typeof VERDICTS)[number];
+export type TOptionSets = {
+  distros: TDistro[];
+  dewms: TDesktopWM[];
+  shells: TShell[];
+  terminals: TTerminal[];
+  queueStatuses: TQueueStatus[];
+  verdicts: TVerdict[];
+};
 
-/**
- * @property password saved as plaintext for mock phase
- */
 export type TUser = {
   id: string;
   userName: string;
-  email: string;
-  password: string;
+  email?: string;
   bio: string;
 };
 
@@ -46,7 +36,7 @@ export type TSetup = {
   shell: TShell;
   terminal: TTerminal;
   description: string;
-  thumbnailUrl?: string; // TODO: once backend is ready, implement a proper image picker + upload
+  thumbnailUrl?: string;
   repoUrl: string;
 };
 
@@ -72,8 +62,8 @@ export type TReport = {
   createdAt: number;
 };
 
-// everything saved into asyncstorage
 export type TAppData = {
+  options: TOptionSets;
   users: TUser[];
   setups: TSetup[];
   queue: TQueueEntry[];

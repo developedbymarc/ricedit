@@ -6,7 +6,6 @@ import AppTextInput from "@/components/ui/form/AppTextInput";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
 import { Spacing } from "@/constants/theme";
-import { DISTROS, VERDICTS } from "@/data/options";
 import {
   getFieldErrors,
   reportSchema,
@@ -16,12 +15,16 @@ import {
 
 type ReportFormProps = {
   defaultDistro: string;
+  distros: string[];
+  verdicts: string[];
   hasReported: boolean;
   onSubmit: (values: TReportValues) => void;
 };
 
 export default function ReportForm({
   defaultDistro,
+  distros,
+  verdicts,
   hasReported,
   onSubmit,
 }: ReportFormProps) {
@@ -49,20 +52,24 @@ export default function ReportForm({
         {hasReported ? "Update your report" : "Add a compatibility report"}
       </AppText>
 
-      <AppChipSelect
-        label="Verdict"
-        options={VERDICTS}
-        selected={verdict}
-        onChange={setVerdict}
-        error={errors.verdict}
-      />
-      <AppChipSelect
-        label="Your distro"
-        options={DISTROS}
-        selected={distro}
-        onChange={setDistro}
-        error={errors.distro}
-      />
+      <View style={styles.optionRow}>
+        <AppChipSelect
+          compact
+          label="Verdict"
+          options={verdicts}
+          selected={verdict}
+          onChange={setVerdict}
+          error={errors.verdict}
+        />
+        <AppChipSelect
+          compact
+          label="Your distro"
+          options={distros}
+          selected={distro}
+          onChange={setDistro}
+          error={errors.distro}
+        />
+      </View>
       <View style={styles.noteField}>
         <AppText type="smallBold">Note (optional)</AppText>
         <AppTextInput
@@ -93,6 +100,12 @@ export default function ReportForm({
 
 const styles = StyleSheet.create({
   form: { gap: Spacing.three },
+  optionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: Spacing.two,
+  },
   noteField: { gap: Spacing.one },
   noteInput: { minHeight: 100 },
 });

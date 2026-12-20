@@ -6,6 +6,7 @@ import AppView from "@/components/ui/general/AppView";
 import { Radius, Spacing, Typography } from "@/constants/theme";
 import AppText from "@/components/ui/general/AppText";
 import { useReports } from "@/context/ReportsContext";
+import { useAppData } from "@/context/AppDataContext";
 
 export type TSetupCardProps = {
   setup: TSetup;
@@ -16,10 +17,20 @@ export type TSetupCardProps = {
 export default function SetupCard({ setup, ownerName, onOpen }: TSetupCardProps) {
   const theme = useTheme();
   const { getReportsForSetup } = useReports();
+  const { data } = useAppData();
   const reports = getReportsForSetup(setup.id);
-  const workedCount = reports.filter((report) => report.verdict === "worked").length;
-  const tweaksCount = reports.filter((report) => report.verdict === "needed tweaks").length;
-  const brokeCount = reports.filter((report) => report.verdict === "broke").length;
+  const reportSummary = data.options.verdicts.map((verdict) => ({
+    verdict,
+    count: reports.filter((report) => report.verdict === verdict).length,
+    color:
+      verdict === "worked"
+        ? "success"
+        : verdict === "needed tweaks"
+          ? "warning"
+          : verdict === "broke"
+            ? "danger"
+            : "textSecondary",
+  } as const));
 
   return (
     <Pressable onPress={() => { onOpen(setup) }} accessibilityRole="button">
@@ -59,26 +70,30 @@ export default function SetupCard({ setup, ownerName, onOpen }: TSetupCardProps)
           { [setup.distro, setup.dewm, setup.shell, setup.terminal].join(" / ")}
         </AppText>
         {/* THUMBNAIL */}
-        <Image
-          source={{ uri: setup.thumbnailUrl }}
-          style={styles.thumbnail}
-          resizeMode="cover"
-        />
+        {setup.thumbnailUrl ? (
+          <Image
+            source={{ uri: setup.thumbnailUrl }}
+            style={styles.thumbnail}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+            <AppText type="small" themeColor="textSecondary">
+              No thumbnail
+            </AppText>
+          </View>
+        )}
         {reports.length === 0 ? (
           <AppText type="small" themeColor="textSecondary">
             No compatibility reports yet
           </AppText>
         ) : (
           <View style={styles.reportSummary}>
-            <AppText type="smallBold" themeColor="success">
-              Worked: {workedCount}
-            </AppText>
-            <AppText type="smallBold" themeColor="warning">
-              Needed tweaks: {tweaksCount}
-            </AppText>
-            <AppText type="smallBold" themeColor="danger">
-              Broke: {brokeCount}
-            </AppText>
+            {reportSummary.map(({ verdict, count, color }) => (
+              <AppText key={verdict} type="smallBold" themeColor={color}>
+                {verdict}: {count}
+              </AppText>
+            ))}
           </View>
         )}
       </AppView>
@@ -100,6 +115,10 @@ const styles = StyleSheet.create({
     minWidth: "100%",
     aspectRatio: 16 / 9,
     borderRadius: cardRadius - cardPadding,
+  },
+  thumbnailPlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
   },
   header: {
     flexDirection: "row",

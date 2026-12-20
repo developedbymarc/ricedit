@@ -28,18 +28,12 @@ import type {
   TTerminalFilter,
 } from "@/data/types";
 
-import {
-  DISTRO_FILTERS,
-  DEWM_FILTERS,
-  SHELL_FILTERS,
-  TERMINAL_FILTERS,
-} from "@/data/options";
 import { useDebounce } from "@/hooks/useDebounce";
 
 export default function FeedScreen() {
   const { isLoading, loadError, retryLoad, saveError, dismissSaveError } =
     useAppStatus();
-  const { setups, filterSetups } = useSetups();
+  const { setups, options, filterSetups } = useSetups();
   const { getUserName } = useAuth();
 
   const [searchText, setSearchText] = useState("");
@@ -85,11 +79,12 @@ export default function FeedScreen() {
 
   if (isLoading) return <AppLoader text="Loading setups..." />;
 
-  const displayError =
-    loadError.length !== 0 ? (
+  if (loadError.length !== 0) {
+    return (
+      <AppScreen centered>
         <AppToast
           isError
-          title="Could not load setups"
+          title="Backend unavailable"
           message={loadError[0]}
           actions={[
             {
@@ -101,7 +96,12 @@ export default function FeedScreen() {
             },
           ]}
         />
-      ) : saveError.length !== 0 ? (
+      </AppScreen>
+    );
+  }
+
+  const displayError =
+    saveError.length !== 0 ? (
         <AppToast
           isError
           title="Error saving setup"
@@ -162,30 +162,36 @@ export default function FeedScreen() {
           />
         }
       >
-        <AppChipSelect
-          label="Distro"
-          options={DISTRO_FILTERS}
-          selected={distro}
-          onChange={setDistro}
-        />
-        <AppChipSelect
-          label="DE / WM"
-          options={DEWM_FILTERS}
-          selected={dewm}
-          onChange={setDewm}
-        />
-        <AppChipSelect
-          label="Shell"
-          options={SHELL_FILTERS}
-          selected={shell}
-          onChange={setShell}
-        />
-        <AppChipSelect
-          label="Terminal"
-          options={TERMINAL_FILTERS}
-          selected={terminal}
-          onChange={setTerminal}
-        />
+        <View style={styles.optionRow}>
+          <AppChipSelect
+            compact
+            label="Distro"
+            options={["Any", ...options.distros]}
+            selected={distro}
+            onChange={setDistro}
+          />
+          <AppChipSelect
+            compact
+            label="DE / WM"
+            options={["Any", ...options.dewms]}
+            selected={dewm}
+            onChange={setDewm}
+          />
+          <AppChipSelect
+            compact
+            label="Shell"
+            options={["Any", ...options.shells]}
+            selected={shell}
+            onChange={setShell}
+          />
+          <AppChipSelect
+            compact
+            label="Terminal"
+            options={["Any", ...options.terminals]}
+            selected={terminal}
+            onChange={setTerminal}
+          />
+        </View>
       </AppCollapsible>
 
       {setups.length === 0 ? (
@@ -224,6 +230,12 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create({
+  optionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: Spacing.two,
+  },
   footer: {
     position: "absolute",
     right: Spacing.four,

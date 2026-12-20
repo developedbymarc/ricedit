@@ -42,6 +42,9 @@ export const forgotPasswordSchema = z
     return values.newPassword === values.confirmPassword;
   }, { message: "Passwords do not match.", path: ["confirmPassword"] });
 export type TForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export const resetPasswordRequestSchema = z.strictObject({
+  email: z.email("Enter a valid email address.").trim(),
+});
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters."),

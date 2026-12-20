@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import type { TAppData } from "@/data/types";
-import * as storage from "@/lib/utils/storage";
+import { loadBackendAppData } from "../lib/api/appData";
 import type { TMutationRunner } from "@/context/types";
 
 type TAppDataContext = {
@@ -35,6 +35,14 @@ type TAppDataProviderProps = { children: ReactNode };
 
 export function AppDataProvider({ children }: TAppDataProviderProps) {
   const [data, setData] = useState<TAppData>({
+    options: {
+      distros: [],
+      dewms: [],
+      shells: [],
+      terminals: [],
+      queueStatuses: [],
+      verdicts: [],
+    },
     users: [],
     setups: [],
     queue: [],
@@ -51,8 +59,7 @@ export function AppDataProvider({ children }: TAppDataProviderProps) {
   useEffect(() => {
     let isCancelled = false;
 
-    storage
-      .loadAppData()
+    loadBackendAppData()
       .then((loadedData) => {
         if (!isCancelled) setData(loadedData);
       })
@@ -75,7 +82,7 @@ export function AppDataProvider({ children }: TAppDataProviderProps) {
   }, [reloadCount]);
 
   const refresh = () =>
-    storage.loadAppData().then((loadedData) => {
+    loadBackendAppData().then((loadedData) => {
       setData(loadedData);
     });
 

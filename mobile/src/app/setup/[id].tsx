@@ -19,28 +19,21 @@ import { useAuth } from "@/context/AuthContext";
 import { useQueue } from "@/context/QueueContext";
 import { useReports } from "@/context/ReportsContext";
 import { useSetups } from "@/context/SetupsContext";
-import { DISTRO_FILTERS, QUEUE_STATUSES, VERDICTS } from "@/data/options";
 import type { TReportValues } from "@/data/schemas";
 import type {
-  TDistro,
   TDistroFilter,
   TQueueStatus,
-  TVerdict,
 } from "@/data/types";
 import { goBack } from "@/lib/utils/navigation";
-
-const REPORT_VERDICT_FILTERS = ["Any", ...VERDICTS] as const;
-type TReportVerdictFilter = (typeof REPORT_VERDICT_FILTERS)[number];
 
 export default function SetupDetailsScreen() {
   const theme = useTheme();
   const [reportsExpanded, setReportsExpanded] = useState(false);
   const [reportDistro, setReportDistro] = useState<TDistroFilter>("Any");
-  const [reportVerdict, setReportVerdict] =
-    useState<TReportVerdictFilter>("Any");
+  const [reportVerdict, setReportVerdict] = useState("Any");
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, getUserName } = useAuth();
-  const { setups, deleteSetup } = useSetups();
+  const { setups, options, deleteSetup } = useSetups();
   const { getQueueEntry, saveToQueue, changeQueueStatus, removeFromQueue } =
     useQueue();
   const { getReportsForSetup, addReport } = useReports();
@@ -78,13 +71,15 @@ export default function SetupDetailsScreen() {
       (reportDistro === "Any" || report.distro === reportDistro) &&
       (reportVerdict === "Any" || report.verdict === reportVerdict),
   );
-  const reportCounts: Record<TVerdict, number> = {
-    worked: reports.filter((report) => report.verdict === "worked").length,
-    "needed tweaks": reports.filter(
-      (report) => report.verdict === "needed tweaks",
-    ).length,
-    broke: reports.filter((report) => report.verdict === "broke").length,
-  };
+  const reportCounts = options.verdicts.reduce<Record<string, number>>(
+    (counts, verdict) => {
+      counts[verdict] = reports.filter(
+        (report) => report.verdict === verdict,
+      ).length;
+      return counts;
+    },
+    {},
+  );
   const hasReported =
     user !== null && reports.some((report) => report.userId === user.id);
 
@@ -109,7 +104,8 @@ export default function SetupDetailsScreen() {
   };
 
   const handleSaveToQueue = () => {
-    saveToQueue(setupId, "to try");
+    const defaultStatus = options.queueStatuses[0];
+    if (defaultStatus) saveToQueue(setupId, defaultStatus);
   };
 
   const handleStatusChange = (status: TQueueStatus) => {
@@ -123,8 +119,8 @@ export default function SetupDetailsScreen() {
   const handleReportSubmit = (values: TReportValues) => {
     addReport(
       setupId,
-      values.distro as TDistro,
-      values.verdict as TVerdict,
+      values.distro,
+      values.verdict,
       values.note,
     );
   };
@@ -210,18 +206,15 @@ export default function SetupDetailsScreen() {
         </View>
 
         <View style={styles.reportSummary}>
-          {Object.keys(reportCounts).map((report) => {
-            const type: TVerdict = report as TVerdict;
-            const color: ThemeColor = (() => {
-              switch (type) {
-                case "worked":
-                  return "success";
-                case "needed tweaks":
-                  return "warning";
-                case "broke":
-                  return "danger";
-              }
-            })();
+          {options.verdicts.map((report) => {
+            const color: ThemeColor =
+              report === "worked"
+                ? "success"
+                : report === "needed tweaks"
+                  ? "warning"
+                  : report === "broke"
+                    ? "danger"
+                    : "textSecondary";
 
             return (
               <AppView
@@ -233,7 +226,7 @@ export default function SetupDetailsScreen() {
                   {report}
                 </AppText>
                 <AppText type="cardTitle" themeColor={color}>
-                  {reportCounts[report as TVerdict]}
+                  {reportCounts[report] ?? 0}
                 </AppText>
               </AppView>
             );
@@ -251,18 +244,22 @@ export default function SetupDetailsScreen() {
             showLabel={`Show reports (${reports.length})`}
             hideLabel="Hide reports"
           >
-            <AppChipSelect
-              label="Filter by distro"
-              options={DISTRO_FILTERS}
-              selected={reportDistro}
-              onChange={setReportDistro}
-            />
-            <AppChipSelect
-              label="Filter by verdict"
-              options={REPORT_VERDICT_FILTERS}
-              selected={reportVerdict}
-              onChange={setReportVerdict}
-            />
+            <View style={styles.optionRow}>
+              <AppChipSelect
+                compact
+                label="Filter by distro"
+                options={["Any", ...options.distros]}
+                selected={reportDistro}
+                onChange={setReportDistro}
+              />
+              <AppChipSelect
+                compact
+                label="Filter by verdict"
+                options={["Any", ...options.verdicts]}
+                selected={reportVerdict}
+                onChange={setReportVerdict}
+              />
+            </View>
             {filteredReports.length === 0 ? (
               <AppText type="small" themeColor="textSecondary">
                 No reports match these filters.
@@ -323,7 +320,7 @@ export default function SetupDetailsScreen() {
               <>
                 <AppChipSelect
                   label="Try Later status"
-                  options={QUEUE_STATUSES}
+                  options={options.queueStatuses}
                   selected={queueEntry.status}
                   onChange={handleStatusChange}
                 />
@@ -347,6 +344,8 @@ export default function SetupDetailsScreen() {
             </AppText>
             <ReportForm
               defaultDistro={setup.distro}
+              distros={options.distros}
+              verdicts={options.verdicts}
               hasReported={hasReported}
               onSubmit={handleReportSubmit}
             />
@@ -421,6 +420,12 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   reportList: { gap: Spacing.two },
+  optionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: Spacing.two,
+  },
   tryCard: {
     padding: Spacing.three,
     borderRadius: Radius.medium,

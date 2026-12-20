@@ -10,13 +10,16 @@ import type {
   TShell,
   TTerminalFilter,
   TTerminal,
+  TOptionSets,
 } from "@/data/types";
 import * as setupApi from "@/lib/api/setup";
+import type { TSetupImage } from "@/lib/api/setup";
 import { useAppData } from "@/context/AppDataContext";
 import type { TActionCallbacks } from "@/context/types";
 
 export type TSetupsContext = {
   setups: TSetup[];
+  options: TOptionSets;
   filterSetups: (
     searchText: string,
     distro: TDistroFilter,
@@ -28,14 +31,15 @@ export type TSetupsContext = {
     title: string,
     description: string,
     repoUrl: string,
-    distro?: TDistro,
-    dewm?: TDesktopWM,
-    shell?: TShell,
-    terminal?: TTerminal,
+    distro: TDistro,
+    dewm: TDesktopWM,
+    shell: TShell,
+    terminal: TTerminal,
     callbacks?: TActionCallbacks<
       "Setup added successfully",
       "Failed to add setup"
     >,
+    thumbnail?: TSetupImage,
   ) => void;
   updateSetup: (
     setupId: string,
@@ -50,6 +54,7 @@ export type TSetupsContext = {
       "Setup updated successfully",
       "Failed to update setup"
     >,
+    thumbnail?: TSetupImage | null,
   ) => void;
   deleteSetup: (
     setupId: string,
@@ -77,6 +82,7 @@ export function SetupsProvider({ children }: TSetupsProviderProps) {
 
   const value: TSetupsContext = {
     setups: data.setups,
+    options: data.options,
     filterSetups: (searchText, distro, dewm, shell, terminal) =>
       setupApi.filterSetups(
         data.setups,
@@ -90,13 +96,23 @@ export function SetupsProvider({ children }: TSetupsProviderProps) {
       title,
       description,
       repoUrl,
-      distro = "Other",
-      dewm = "Other",
-      shell = "Other",
-      terminal = "Other",
+      distro,
+      dewm,
+      shell,
+      terminal,
       callbacks,
+      thumbnail,
     ) => runMutation(
-      setupApi.addSetup(title, description, repoUrl, distro, dewm, shell, terminal),
+      setupApi.addSetup(
+        title,
+        description,
+        repoUrl,
+        distro,
+        dewm,
+        shell,
+        terminal,
+        thumbnail,
+      ),
       callbacks,
       "Could not add the setup.",
     ),
@@ -110,6 +126,7 @@ export function SetupsProvider({ children }: TSetupsProviderProps) {
       shell,
       terminal,
       callbacks,
+      thumbnail,
     ) => runMutation(
       setupApi.updateSetup(
         setupId,
@@ -120,6 +137,7 @@ export function SetupsProvider({ children }: TSetupsProviderProps) {
         dewm,
         shell,
         terminal,
+        thumbnail,
       ),
       callbacks,
       "Could not update the setup.",

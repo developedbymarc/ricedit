@@ -34,7 +34,6 @@ export default function ChangePasswordScreen() {
     }
 
     resetPassword(
-      user.email,
       result.data.currentPassword,
       result.data.newPassword,
       result.data.confirmPassword,
@@ -42,7 +41,7 @@ export default function ChangePasswordScreen() {
         onSuccess: () =>
           Alert.alert(
             "Password updated",
-            "Use your new password next time you sign in.",
+            "Your password was updated. You can stay signed in.",
             [{ text: "OK", onPress: () => goBack("/profile") }],
           ),
         onError: (error) =>
