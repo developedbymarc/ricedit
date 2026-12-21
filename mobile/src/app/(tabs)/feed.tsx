@@ -18,6 +18,7 @@ import AppView from "@/components/ui/general/AppView";
 import AppCollapsible from "@/components/ui/general/AppCollapsible";
 import { Radius, Spacing } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
+import { useAppData } from "@/context/AppDataContext";
 import { useAppStatus } from "@/context/AppStatusContext";
 import { useSetups } from "@/context/SetupsContext";
 import type {
@@ -34,6 +35,7 @@ export default function FeedScreen() {
   const { isLoading, loadError, retryLoad, saveError, dismissSaveError } =
     useAppStatus();
   const { setups, options, filterSetups } = useSetups();
+  const { refreshData } = useAppData();
   const { getUserName } = useAuth();
 
   const [searchText, setSearchText] = useState("");
@@ -45,6 +47,26 @@ export default function FeedScreen() {
   const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
+
+  async function handleRefresh() {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    setRefreshError("");
+    try {
+      await refreshData();
+    } catch (error) {
+      setRefreshError(
+        error instanceof Error
+          ? error.message
+          : "Couldn't refresh the feed. Pull down to try again.",
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
 
   const visibleSetups = filterSetups(
     debouncedSearchText,
@@ -122,6 +144,8 @@ export default function FeedScreen() {
     <AppScreen
       edges={[]}
       scrollViewRef={scrollViewRef}
+      refreshing={isRefreshing}
+      onRefresh={() => void handleRefresh()}
       footer={
         <View style={styles.footer}>
           <AppButton
@@ -135,6 +159,14 @@ export default function FeedScreen() {
         </View>
       }
     >
+      {refreshError ? (
+        <AppToast
+          isError
+          title="Couldn't refresh the feed"
+          message={refreshError}
+          actions={[]}
+        />
+      ) : null}
       {displayError}
 
       <AppTextInput

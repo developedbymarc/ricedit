@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   ScrollView,
   type ScrollViewInstance,
   StyleProp,
@@ -18,6 +19,8 @@ type TAppScreenProps = {
   centered?: boolean;
   edges?: Edge[];
   scrollViewRef?: Ref<ScrollViewInstance>;
+  refreshing?: boolean;
+  onRefresh?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -27,6 +30,8 @@ export default function AppScreen({
   centered = false,
   edges = ["bottom"],
   scrollViewRef,
+  refreshing,
+  onRefresh,
   style,
 }: TAppScreenProps) {
   return (
@@ -40,6 +45,15 @@ export default function AppScreen({
           <ScrollView
             ref={scrollViewRef}
             style={styles.scrollView}
+            alwaysBounceVertical={onRefresh !== undefined}
+            refreshControl={
+              onRefresh
+                ? <RefreshControl
+                    refreshing={refreshing ?? false}
+                    onRefresh={onRefresh}
+                  />
+                : undefined
+            }
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[
               styles.content,

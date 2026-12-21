@@ -1,79 +1,104 @@
-# Welcome to your Ricedit 👋
+# Ricedit
 
-This is a university project made in [Expo](https://expo.dev) -- created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ricedit is a mobile app for discovering Linux desktop setups and saving ones you want to try later on your desktop. It is a structured, filterable take on [r/unixporn](https://www.reddit.com/r/unixporn/): posts include a distro, DE/WM, shell, terminal, description, and dotfiles repository link. Users can save setups to a “Try Later” queue and leave “worked / needed tweaks / broke” compatibility reports.
 
-Ricedit is a mobile app for discovering Linux desktop setups and saving the ones you want to try later at
-your desktop.
-- It’s a structured, filterable take on [r/unixporn](https://www.reddit.com/r/unixporn/).
-- Each post has a distro, DE/WM, shell, terminal, a short description, and a link to the full dotfiles repo.
-- Saved setups go into a “Try Later” queue, similar to YouTube’s Watch Later.
-- Users leave “worked / didn’t work on my machine” reports instead of free-text comments.
+## Requirements
 
-## Get started
+- Node.js 24 (used by the backend container) and npm
+- Podman Compose or Docker Compose
+- Expo Go on a physical Android/iOS device, or an Android emulator/iOS simulator
+- `openssl` to generate local token secrets (optional)
 
-1. Install dependencies
+## Run locally
 
-   ```bash
-   npm install
-   ```
+### Configure the backend and database
 
-2. Start the app
+From the repository root, copy the backend example to the root `.env` file. Compose reads this file; it does not automatically load `backend/.env`.
 
-   ```bash
-   npx expo start
-   ```
+```bash
+cp backend/.env.example .env
+```
 
-In the output, you'll find options to open the app in a
+Set `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET` to different values. Generate each with `openssl rand -base64 48` and paste the output into `.env`. For a physical device, replace `S3_PUBLIC_HOST=localhost` and the host in `S3_PUBLIC_ENDPOINT` with the development machine's LAN IP or reachable DNS name, for example `http://192.168.1.25:8333`. This lets setup thumbnails load on the device.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Start the backend, PostgreSQL, Mailpit, and S3-compatible SeaweedFS storage:
 
-3. Configure the backend and mobile API URL as described below.
+```bash
+podman compose --env-file .env -f backend/compose.yaml up --build -d
+podman compose --env-file .env -f backend/compose.yaml logs -f app
+```
 
-## Currently implemented features
+Use `docker compose` instead of `podman compose` if using Docker. The image build installs backend dependencies and runs `npm run db:generate` to generate the Prisma Client. On app startup, the container runs `npm run db:deploy` to apply the checked-in migrations to PostgreSQL. PostgreSQL and thumbnail data are persisted under `backend/dev/appdata/`. The local password-reset inbox is at [http://localhost:8025](http://localhost:8025).
 
-- First-run walkthrough (shown once) and a Welcome screen.
-- Users can sign-up, sign-in, reset/change their passwords.
-- Users can view a feed of setups with search and filters (distro, DE/WM, shell).
-- Setup details include description, tags, a selectable thumbnail, and an “Open repo” button.
-- Users can create, edit, and delete their own setups, with a delete confirmation.
-- Try Later queue: save a setup with a status (to try, tried, keeper) and change it later.
-- Compatibility reports: verdict (worked, needed tweaks, broke), your distro, and a summary under every post representing the sum of verdicts as “4 worked, 1 broke”.
-- Profile with your posts, your queue, edit profile, and logout.
-- Frontend handling for empty, no-results, loading, and error states.
+For manual database/client operations from `backend/`, first copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to a reachable PostgreSQL database. The example URL uses the Compose PostgreSQL service's published port (`localhost:5433`). Then run:
 
-## Backend development
+```bash
+npm ci
+npm run db:generate
+npm run db:deploy
+```
 
-The backend uses Express, Prisma, PostgreSQL, and Mailpit for local password-reset email:
+### Install and start Expo
 
-1. Copy `backend/.env.example` to `backend/.env`, then set `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET` to independent random secrets (for example, generate each with `openssl rand -base64 48`).
-2. Start the backend services from the repository root:
+In another terminal:
 
-   ```bash
-   podman compose --env-file .env -f backend/compose.yaml up --build
-   ```
+```bash
+cd mobile
+cp .env.example .env
+npm ci
+npx expo start
+```
 
-   The app container applies Prisma migrations on startup. Mailpit's inbox is available at `http://localhost:8025`.
-3. Copy `mobile/.env.example` to `mobile/.env`. Set `EXPO_PUBLIC_API_URL` to the backend URL reachable from the simulator/device (a physical device needs the development machine's LAN address, not `localhost`), then start Expo. For thumbnails, set `S3_PUBLIC_HOST` in `backend/.env` to the LAN IP or DNS hostname reachable from that device; do not use `localhost` for a physical device. `S3_PUBLIC_ENDPOINT` supplies the URL scheme and externally published S3 port (default `http://localhost:8333`).
+Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to the backend address reachable from the app. Use:
 
-The mobile app sends HTTP-only access and refresh cookies with credentialed requests; it does not persist or send bearer tokens. For web, set `CORS_ORIGIN` to the exact Expo web origin.
+- Physical device: `http://<your-computer-LAN-IP>:3000`; device and computer should be on the same network, and the computer firewall must allow the connection.
+- Default Android Studio emulator: `http://10.0.2.2:3000`.
+- iOS simulator: `http://localhost:3000`.
 
-The API includes `GET /options`; `POST /auth/sign-up`, `sign-in`, `refresh`, `log-out`, `reset-password`, `confirm-password-reset`, and `change-password`; `GET/PATCH /profile`, `GET /profile/:userId`, and `GET /profile/queue`; plus setup CRUD, browsing filters, queue mutations, and report filtering/creation under `/setup`. Setup create/update requests may include a `thumbnail` image; lookup options are seeded by migrations and read from the database.
+Restart Expo after changing `.env` so the URL is reloaded. `localhost` on a physical device refers to the device itself, not the development computer. If testing Expo web, set `CORS_ORIGIN` in the root `.env` to the exact web origin (usually `http://localhost:8081`), then restart the backend.
 
-JSON API responses use the mobile `TActionResult` shape: successes return `{ "success": true, "data": ... }`, and failures return `{ "success": false, "error": "..." }`.
+### Create test accounts
 
-## Limitations
+Use **Create account** in the app to register two accounts with different email addresses. Registration does not automatically sign the user in, so sign in with the new credentials after registration. Use accounts you control and do not commit real credentials. The backend requires a username of 2–24 characters, a valid email address, a password of 6–128 characters, and matching password confirmation.
 
-The API and core account, profile, setup, queue, report, and thumbnail flows are backed by PostgreSQL and S3-compatible object storage.
+## Implemented features
+
+- First-run walkthrough and Welcome screen.
+- Registration, sign-in, logout, change password, and email-code password reset (Mailpit for local development).
+- Searchable setup feed with distro, DE/WM, shell, and terminal filters.
+- Setup detail view, description, tags, selectable thumbnail, and repository link.
+- Create, edit, and delete your own setups, with delete confirmation.
+- “Try Later” queue with to-try, tried, and keeper statuses.
+- Compatibility reports with worked, needed-tweaks, or broke verdicts, a distro and note, plus aggregate summaries.
+- Profile, own posts and queue, profile editing, and other users' public profiles.
+- Loading, empty, no-results, and error states.
+
+## Data model and API notes
+
+- **Prisma relationship:** `User` has many `Setup` records. Each `Setup` belongs to one `User` through `Setup.ownerId`; the foreign key is declared by `owner @relation(fields: [ownerId], references: [id])`.
+- **API route and validation:** `POST /setup` requires an authenticated user and validates the submitted setup with a strict Zod schema. The title must be 3–60 characters, description 10–300 characters, repo URL a valid HTTP(S) URL, and each lookup value non-empty and at most 128 characters. Unknown JSON fields are rejected. Thumbnail uploads are optional and limited to supported image MIME types and 10 MB.
+- **Token verification and ownership:** Authenticated requests carry HTTP-only access and refresh cookies. Middleware verifies the access JWT, then checks the corresponding access-token database record, user ID, revocation status, and expiry before setting `req.user`. Setup update and delete queries include both the requested setup ID and `req.user.id` as owner. A non-owner receives `404 Setup not found`.
+- **Shared mobile login state:** `AppDataProvider` loads the current user from `GET /profile` and stores the current user ID in shared app data. `AuthProvider` exposes that user through React context to screens and features. API requests send cookies with `credentials: "include"`; expired access sessions are refreshed and retried. The app does not store bearer tokens in AsyncStorage. Only the walkthrough flag is stored locally.
+
+The API is mounted at the backend root (`/auth`, `/options`, `/profile`, `/setup`). JSON results use `{ "success": true, "data": ... }` or `{ "success": false, "error": "..." }`.
+
+## Testing environment
+
+Tested on a **physical Android device** using **Expo Go** and **Expo SDK 58.0.25**.
+
+## Known limitations
+
+- The local Compose stack is for development: Mailpit captures password reset emails, and SeaweedFS provides local S3-compatible image storage. Production email and object-storage services are not configured here.
+- Testing requires the API and storage services to be reachable from the device; `localhost` is not a reachable host address from a physical device.
 
 ## AI / LLM usage disclosure
 
-In this project AI was used to set a style guide, folder structure, and explain concepts.
+AI was used to help develop the style guide and folder structure, explain concepts, and assist with backend API and mobile integration implementation.
 
-AI was used to assist with the backend API and mobile integration implementation.
-
-## Phase 1 Submission
+## Phase 1 submission
 
 [Tagged release](https://github.com/developedbymarc/ricedit/releases/tag/phase-1)
+
+## Phase 2 submission
+
+_WIP_

@@ -16,6 +16,7 @@ type TAppDataContext = {
   isSaving: boolean;
   loadError: string[];
   saveError: string[];
+  refreshData: () => Promise<void>;
   retryLoad: () => void;
   dismissSaveError: () => void;
   runMutation: TMutationRunner;
@@ -81,10 +82,11 @@ export function AppDataProvider({ children }: TAppDataProviderProps) {
     };
   }, [reloadCount]);
 
-  const refresh = () =>
-    loadBackendAppData().then((loadedData) => {
-      setData(loadedData);
-    });
+  const refreshData = async () => {
+    const loadedData = await loadBackendAppData();
+    setData(loadedData);
+    setLoadError([]);
+  };
 
   const setErrorFrom = (error: unknown, fallback: string) => {
     if (typeof error === "string") {
@@ -125,7 +127,7 @@ export function AppDataProvider({ children }: TAppDataProviderProps) {
         }
 
         return Promise.resolve(afterSuccess?.(result.data))
-          .then(refresh)
+          .then(refreshData)
           .then(() => callbacks?.onSuccess?.(result.data));
       })
       .catch((error: unknown) => {
@@ -143,6 +145,7 @@ export function AppDataProvider({ children }: TAppDataProviderProps) {
     isSaving: pendingMutations > 0,
     loadError,
     saveError,
+    refreshData,
     retryLoad: () => {
       setLoadError([]);
       setIsLoading(true);

@@ -25,12 +25,31 @@ type TProfileScreenProps = {
 
 export default function ProfileScreen({ userId }: TProfileScreenProps) {
   const { user: currentUser, getUserName, logout } = useAuth();
-  const { data } = useAppData();
+  const { data, refreshData } = useAppData();
   const { setups } = useSetups();
   const { queuedSetups } = useQueue();
   const { saveError, dismissSaveError } = useAppStatus();
   const [section, setSection] = useState<TSection>("My setups");
   const [queueStatusFilter, setQueueStatusFilter] = useState("Any");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
+
+  async function handleRefresh() {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    setRefreshError("");
+    try {
+      await refreshData();
+    } catch (error) {
+      setRefreshError(
+        error instanceof Error
+          ? error.message
+          : "Couldn't refresh this profile. Pull down to try again.",
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
 
   const profileUser = userId
     ? data.users.find((item) => item.id === userId) ?? null
@@ -76,7 +95,19 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
   };
 
   return (
-    <AppScreen edges={[]}>
+    <AppScreen
+      edges={[]}
+      refreshing={isRefreshing}
+      onRefresh={() => void handleRefresh()}
+    >
+      {refreshError ? (
+        <AppToast
+          isError
+          title="Couldn't refresh this profile"
+          message={refreshError}
+          actions={[]}
+        />
+      ) : null}
       {isOwnProfile && saveError.length > 0 ? (
         <AppToast
           isError
