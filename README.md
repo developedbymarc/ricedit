@@ -73,15 +73,6 @@ Use **Create account** in the app to register two accounts with different email 
 - Profile, own posts and queue, profile editing, and other users' public profiles.
 - Loading, empty, no-results, and error states.
 
-## Data model and API notes
-
-- **Prisma relationship:** `User` has many `Setup` records. Each `Setup` belongs to one `User` through `Setup.ownerId`; the foreign key is declared by `owner @relation(fields: [ownerId], references: [id])`.
-- **API route and validation:** `POST /setup` requires an authenticated user and validates the submitted setup with a strict Zod schema. The title must be 3–60 characters, description 10–300 characters, repo URL a valid HTTP(S) URL, and each lookup value non-empty and at most 128 characters. Unknown JSON fields are rejected. Thumbnail uploads are optional and limited to supported image MIME types and 10 MB.
-- **Token verification and ownership:** Authenticated requests carry HTTP-only access and refresh cookies. Middleware verifies the access JWT, then checks the corresponding access-token database record, user ID, revocation status, and expiry before setting `req.user`. Setup update and delete queries include both the requested setup ID and `req.user.id` as owner. A non-owner receives `404 Setup not found`.
-- **Shared mobile login state:** `AppDataProvider` loads the current user from `GET /profile` and stores the current user ID in shared app data. `AuthProvider` exposes that user through React context to screens and features. API requests send cookies with `credentials: "include"`; expired access sessions are refreshed and retried. The app does not store bearer tokens in AsyncStorage. Only the walkthrough flag is stored locally.
-
-The API is mounted at the backend root (`/auth`, `/options`, `/profile`, `/setup`). JSON results use `{ "success": true, "data": ... }` or `{ "success": false, "error": "..." }`.
-
 ## Testing environment
 
 Tested on a **physical Android device** using **Expo Go** and **Expo SDK 58.0.25**.
