@@ -92,4 +92,4 @@ AI was used to help develop the style guide and folder structure, explain concep
 
 ## Phase 2 submission
 
-_WIP_
+[Tagged release](https://github.com/developedbymarc/ricedit/releases/tag/phase-2)
