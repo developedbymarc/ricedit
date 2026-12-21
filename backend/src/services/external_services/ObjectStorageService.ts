@@ -11,6 +11,7 @@ import {
 export type ObjectStorageConfiguration = {
   endpoint: string;
   publicEndpoint: string;
+  publicHost: string;
   region: string;
   accessKeyId: string;
   secretAccessKey: string;
@@ -103,7 +104,12 @@ export class ObjectStorageService {
   }
 
   getPublicUrl(key: string): string {
-    const endpoint = this.configuration.publicEndpoint.replace(/\/+$/, "");
+    const publicEndpoint = new URL(this.configuration.publicEndpoint);
+    publicEndpoint.hostname = this.configuration.publicHost;
+    const endpoint = `${publicEndpoint.origin}${publicEndpoint.pathname}`.replace(
+      /\/+$/,
+      "",
+    );
     const encodedKey = key.split("/").map(encodeURIComponent).join("/");
     return `${endpoint}/${encodeURIComponent(this.configuration.bucket)}/${encodedKey}`;
   }

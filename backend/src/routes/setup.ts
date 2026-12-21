@@ -32,6 +32,10 @@ const thumbnailUpload = multer({
       "image/webp",
     ]);
     if (!supportedTypes.has(file.mimetype)) {
+      console.warn("[thumbnail-upload] rejected image type", {
+        fieldName: file.fieldname,
+        mimeType: file.mimetype,
+      });
       callback(Object.assign(new Error("Unsupported thumbnail image type"), {
         status: 400,
       }));
@@ -104,8 +108,19 @@ function routeId(value: string | string[] | undefined): string | null {
 
 async function saveThumbnail(file: Express.Multer.File): Promise<string> {
   const blobPath = `setups/${randomUUID()}.webp`;
+  console.info("[thumbnail-upload] processing received file", {
+    mimeType: file.mimetype,
+    size: file.size,
+  });
   const webp = await imageProcessingService.toWebp(file.buffer);
+  console.info("[thumbnail-upload] processed image", {
+    inputSize: file.size,
+    outputSize: webp.length,
+  });
   await objectStorage.putObject(blobPath, webp, "image/webp");
+  console.info("[thumbnail-upload] stored image", {
+    outputSize: webp.length,
+  });
   return blobPath;
 }
 
@@ -171,6 +186,13 @@ router.post(
   thumbnailUpload.single("thumbnail"),
   validateSchema(createSetupSchema),
   async (req, res) => {
+    if (req.is("multipart/form-data")) {
+      console.info("[thumbnail-upload] parsed create request", {
+        hasFile: req.file !== undefined,
+        mimeType: req.file?.mimetype,
+        size: req.file?.size,
+      });
+    }
     const input = createSetupSchema.parse(req.body);
     const thumbnailBlobPath = req.file
       ? await saveThumbnail(req.file)
@@ -334,6 +356,13 @@ router.patch(
   thumbnailUpload.single("thumbnail"),
   validateSchema(updateSetupSchema),
   async (req, res) => {
+    if (req.is("multipart/form-data")) {
+      console.info("[thumbnail-upload] parsed update request", {
+        hasFile: req.file !== undefined,
+        mimeType: req.file?.mimetype,
+        size: req.file?.size,
+      });
+    }
     const id = routeId(req.params.id);
     if (!id) {
       res.status(400).json(actionFailure("Invalid setup ID"));

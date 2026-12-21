@@ -109,7 +109,7 @@ export default function FeedScreen() {
           actions={[
             {
               actionContent: {
-                text: "Dismmiss",
+                text: "Dismiss",
                 icon: "close-outline",
               },
               onAction: dismissSaveError,

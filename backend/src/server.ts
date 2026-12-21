@@ -47,11 +47,15 @@ app.use((_req, res) => {
 app.use(
   (
     error: unknown,
-    _req: Request,
+    req: Request,
     res: Response,
     _next: (error?: unknown) => void,
   ) => {
-    console.error(error);
+    console.error("[http] request failed", {
+      method: req.method,
+      path: req.path,
+      error,
+    });
     const uploadError =
       error instanceof multer.MulterError ? error : undefined;
     let statusCode = 500;

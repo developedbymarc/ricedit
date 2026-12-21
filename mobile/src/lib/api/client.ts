@@ -73,16 +73,37 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const isFormData =
     typeof FormData !== "undefined" && init.body instanceof FormData;
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      ...(init.body && !isFormData
-        ? { "Content-Type": "application/json" }
-        : {}),
-      ...init.headers,
-    },
-  });
+  const method = init.method ?? "GET";
+  if (isFormData) {
+    console.info("[api] sending multipart request", { method, path });
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        ...(init.body && !isFormData
+          ? { "Content-Type": "application/json" }
+          : {}),
+        ...init.headers,
+      },
+    });
+  } catch (error) {
+    if (isFormData) {
+      console.error("[api] multipart transport failed", {
+        method,
+        path,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    throw error;
+  }
+
+  if (isFormData) {
+    console.info("[api] multipart response", { method, path, status: response.status });
+  }
 
   if (
     response.status === 401 &&

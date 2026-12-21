@@ -1,6 +1,27 @@
 import "dotenv/config";
 import { z } from "zod";
 
+const s3PublicHostSchema = z.string().trim().min(1).refine(
+  (host) => {
+    try {
+      const urlHost =
+        host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+      const url = new URL(`http://${urlHost}`);
+      return (
+        url.port === "" &&
+        url.pathname === "/" &&
+        url.search === "" &&
+        url.hash === "" &&
+        url.username === "" &&
+        url.password === ""
+      );
+    } catch {
+      return false;
+    }
+  },
+  { message: "must be a hostname or IP address without scheme or port" },
+);
+
 const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -27,6 +48,7 @@ const environmentSchema = z.object({
   S3_PUBLIC_ENDPOINT: z
     .url({ protocol: /^https?$/ })
     .default("http://localhost:8333"),
+  S3_PUBLIC_HOST: s3PublicHostSchema.default("localhost"),
   S3_REGION: z.string().min(1).default("us-east-1"),
   S3_ACCESS_KEY_ID: z.string().min(1).default("someAccessKey"),
   S3_SECRET_ACCESS_KEY: z.string().min(1).default("someSecretKey"),
@@ -71,6 +93,7 @@ export const Environment = {
   smtpFrom: result.data.SMTP_FROM,
   s3Endpoint: result.data.S3_ENDPOINT,
   s3PublicEndpoint: result.data.S3_PUBLIC_ENDPOINT,
+  s3PublicHost: result.data.S3_PUBLIC_HOST,
   s3Region: result.data.S3_REGION,
   s3AccessKeyId: result.data.S3_ACCESS_KEY_ID,
   s3SecretAccessKey: result.data.S3_SECRET_ACCESS_KEY,

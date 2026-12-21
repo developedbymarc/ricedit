@@ -56,7 +56,7 @@ The backend uses Express, Prisma, PostgreSQL, and Mailpit for local password-res
    ```
 
    The app container applies Prisma migrations on startup. Mailpit's inbox is available at `http://localhost:8025`.
-3. Copy `mobile/.env.example` to `mobile/.env`. Set `EXPO_PUBLIC_API_URL` to the backend URL reachable from the simulator/device (a physical device needs the development machine's LAN address, not `localhost`), then start Expo. For thumbnails, set `S3_PUBLIC_ENDPOINT` in `backend/.env` to the SeaweedFS S3 URL reachable from that device; the default `http://localhost:8333` is suitable for local web/host access.
+3. Copy `mobile/.env.example` to `mobile/.env`. Set `EXPO_PUBLIC_API_URL` to the backend URL reachable from the simulator/device (a physical device needs the development machine's LAN address, not `localhost`), then start Expo. For thumbnails, set `S3_PUBLIC_HOST` in `backend/.env` to the LAN IP or DNS hostname reachable from that device; do not use `localhost` for a physical device. `S3_PUBLIC_ENDPOINT` supplies the URL scheme and externally published S3 port (default `http://localhost:8333`).
 
 The mobile app sends HTTP-only access and refresh cookies with credentialed requests; it does not persist or send bearer tokens. For web, set `CORS_ORIGIN` to the exact Expo web origin.
 

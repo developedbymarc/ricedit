@@ -1,3 +1,6 @@
+import { Platform } from "react-native";
+import { File as ExpoFile } from "expo-file-system";
+
 import {
   TActionResult,
   TDesktopWM,
@@ -29,8 +32,20 @@ type SetupInput = {
 
 export type TSetupImage = {
   uri: string;
+  file?: Blob;
+  fileSize?: number | null;
   mimeType?: string | null;
   fileName?: string | null;
+};
+
+type ExpoNativeFormDataFile = {
+  bytes: () => Promise<Uint8Array>;
+  name: string;
+  type: string;
+};
+
+type ExpoNativeFormData = FormData & {
+  append(name: string, value: ExpoNativeFormDataFile): void;
 };
 
 async function toSetupFormData(
@@ -46,17 +61,46 @@ async function toSetupFormData(
     return formData;
   }
 
-  const response = await fetch(image.uri);
-  if (!response.ok) {
-    throw new Error("Could not read the selected thumbnail");
+  const type = image.mimeType || image.file?.type || "image/jpeg";
+  const extension = type.split("/")[1] || "jpg";
+  const fileName = image.fileName || `thumbnail.${extension}`;
+  const uriScheme = image.uri.includes(":")
+    ? image.uri.slice(0, image.uri.indexOf(":"))
+    : "path";
+  console.info("[thumbnail-upload] preparing file", {
+    platform: Platform.OS,
+    uriScheme,
+    mimeType: type,
+    size: image.fileSize ?? image.file?.size ?? null,
+    hasPickerFile: image.file !== undefined,
+  });
+
+  if (Platform.OS !== "web") {
+    const file = new ExpoFile(image.uri);
+    if (!file.exists) {
+      throw new Error("Could not read the selected thumbnail");
+    }
+    // Expo's native fetch serializer reads file-backed parts through bytes().
+    (formData as ExpoNativeFormData).append("thumbnail", {
+      bytes: () => file.bytes(),
+      name: fileName,
+      type,
+    });
+    return formData;
   }
-  const blob = await response.blob();
-  if (blob.size === 0) {
+
+  let file = image.file;
+  if (!file) {
+    const response = await fetch(image.uri);
+    if (!response.ok) {
+      throw new Error("Could not read the selected thumbnail");
+    }
+    file = await response.blob();
+  }
+  if (file.size === 0) {
     throw new Error("The selected thumbnail is empty");
   }
-  const type = image.mimeType || blob.type || "image/jpeg";
-  const extension = type.split("/")[1] || "jpg";
-  formData.append("thumbnail", blob, image.fileName || `thumbnail.${extension}`);
+  formData.append("thumbnail", file, fileName);
   return formData;
 }
 
@@ -134,7 +178,15 @@ export const addSetup = async (
       method: "POST",
       body: requestBody,
     }),
-    () => "Failed to add setup" as const,
+    (error) => {
+      if (thumbnail) {
+        console.error("[thumbnail-upload] API rejected create request", {
+          status: error.status,
+          message: error.message,
+        });
+      }
+      return "Failed to add setup" as const;
+    },
   );
   return result.success
     ? { success: true, data: "Setup added successfully" }
@@ -172,7 +224,15 @@ export const updateSetup = async (
       method: "PATCH",
       body: requestBody,
     }),
-    () => "Failed to update setup" as const,
+    (error) => {
+      if (thumbnail !== undefined && thumbnail !== null) {
+        console.error("[thumbnail-upload] API rejected update request", {
+          status: error.status,
+          message: error.message,
+        });
+      }
+      return "Failed to update setup" as const;
+    },
   );
   return result.success
     ? { success: true, data: "Setup updated successfully" }
