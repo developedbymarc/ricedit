@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
-import AppChipSelect from "@/components/ui/form/AppChipSelect";
+import AppDropdownSelect from "@/components/ui/form/AppDropdownSelect";
 import AppScreen from "@/components/layout/AppScreen";
 import SetupCard from "@/components/layout/SetupCard";
 import AppButton from "@/components/ui/general/AppButton";
@@ -125,7 +125,7 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
       <AppDivider />
 
       {isOwnProfile && (
-        <AppChipSelect
+        <AppDropdownSelect
           options={SECTIONS}
           selected={section}
           onChange={setSection}
@@ -150,7 +150,7 @@ export default function ProfileScreen({ userId }: TProfileScreenProps) {
           />
         ) : (
           <>
-            <AppChipSelect
+            <AppDropdownSelect
               label="Filter by status"
               options={["Any", ...data.options.queueStatuses]}
               selected={queueStatusFilter}

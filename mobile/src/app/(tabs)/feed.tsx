@@ -8,7 +8,7 @@ import {
 
 import AppLoader from "@/components/ui/feedback/AppLoader";
 import AppToast from "@/components/ui/feedback/AppToast";
-import AppChipSelect from "@/components/ui/form/AppChipSelect";
+import AppDropdownSelect from "@/components/ui/form/AppDropdownSelect";
 import AppScreen from "@/components/layout/AppScreen";
 import SetupCard from "@/components/layout/SetupCard";
 import AppButton from "@/components/ui/general/AppButton";
@@ -163,28 +163,28 @@ export default function FeedScreen() {
         }
       >
         <View style={styles.optionRow}>
-          <AppChipSelect
+          <AppDropdownSelect
             compact
             label="Distro"
             options={["Any", ...options.distros]}
             selected={distro}
             onChange={setDistro}
           />
-          <AppChipSelect
+          <AppDropdownSelect
             compact
             label="DE / WM"
             options={["Any", ...options.dewms]}
             selected={dewm}
             onChange={setDewm}
           />
-          <AppChipSelect
+          <AppDropdownSelect
             compact
             label="Shell"
             options={["Any", ...options.shells]}
             selected={shell}
             onChange={setShell}
           />
-          <AppChipSelect
+          <AppDropdownSelect
             compact
             label="Terminal"
             options={["Any", ...options.terminals]}

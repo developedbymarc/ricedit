@@ -14,7 +14,7 @@ import { Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import AppText from "@/components/ui/general/AppText";
 
-type TAppChipSelectProps<T extends string> = {
+type TAppDropdownSelectProps<T extends string> = {
   label?: string;
   compact?: boolean;
   options: readonly T[];
@@ -23,14 +23,14 @@ type TAppChipSelectProps<T extends string> = {
   error?: string;
 };
 
-export default function AppChipSelect<T extends string>({
+export default function AppDropdownSelect<T extends string>({
   label,
   compact = false,
   options,
   selected,
   onChange,
   error,
-}: TAppChipSelectProps<T>) {
+}: TAppDropdownSelectProps<T>) {
   const theme = useTheme();
   const triggerRef = useRef<ViewInstance | null>(null);
   const { height: windowHeight } = useWindowDimensions();

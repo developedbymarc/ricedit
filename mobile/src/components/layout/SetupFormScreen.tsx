@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
-import AppChipSelect from "@/components/ui/form/AppChipSelect";
+import AppDropdownSelect from "@/components/ui/form/AppDropdownSelect";
 import AppFormField from "@/components/ui/form/AppFormField";
 import AppScreen from "@/components/layout/AppScreen";
 import AppButton from "@/components/ui/general/AppButton";
@@ -263,7 +263,7 @@ export default function SetupFormScreen({
       />
 
       <View style={styles.optionRow}>
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="Distro"
           options={options.distros}
@@ -271,7 +271,7 @@ export default function SetupFormScreen({
           onChange={(value) => changeField("distro", value)}
           error={errors.distro}
         />
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="DE / WM"
           options={options.dewms}
@@ -281,7 +281,7 @@ export default function SetupFormScreen({
         />
       </View>
       <View style={styles.optionRow}>
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="Shell"
           options={options.shells}
@@ -289,7 +289,7 @@ export default function SetupFormScreen({
           onChange={(value) => changeField("shell", value)}
           error={errors.shell}
         />
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="Terminal"
           options={options.terminals}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import AppChipSelect from "@/components/ui/form/AppChipSelect";
+import AppDropdownSelect from "@/components/ui/form/AppDropdownSelect";
 import AppTextInput from "@/components/ui/form/AppTextInput";
 import AppButton from "@/components/ui/general/AppButton";
 import AppText from "@/components/ui/general/AppText";
@@ -53,7 +53,7 @@ export default function ReportForm({
       </AppText>
 
       <View style={styles.optionRow}>
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="Verdict"
           options={verdicts}
@@ -61,7 +61,7 @@ export default function ReportForm({
           onChange={setVerdict}
           error={errors.verdict}
         />
-        <AppChipSelect
+        <AppDropdownSelect
           compact
           label="Your distro"
           options={distros}

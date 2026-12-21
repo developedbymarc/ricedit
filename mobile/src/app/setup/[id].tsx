@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
 
 import AppToast from "@/components/ui/feedback/AppToast";
-import AppChipSelect from "@/components/ui/form/AppChipSelect";
+import AppDropdownSelect from "@/components/ui/form/AppDropdownSelect";
 import AppScreen from "@/components/layout/AppScreen";
 import ReportForm from "@/components/layout/ReportForm";
 import ReportItem from "@/components/layout/ReportItem";
@@ -245,14 +245,14 @@ export default function SetupDetailsScreen() {
             hideLabel="Hide reports"
           >
             <View style={styles.optionRow}>
-              <AppChipSelect
+              <AppDropdownSelect
                 compact
                 label="Filter by distro"
                 options={["Any", ...options.distros]}
                 selected={reportDistro}
                 onChange={setReportDistro}
               />
-              <AppChipSelect
+              <AppDropdownSelect
                 compact
                 label="Filter by verdict"
                 options={["Any", ...options.verdicts]}
@@ -318,7 +318,7 @@ export default function SetupDetailsScreen() {
               />
             ) : (
               <>
-                <AppChipSelect
+                <AppDropdownSelect
                   label="Try Later status"
                   options={options.queueStatuses}
                   selected={queueEntry.status}
